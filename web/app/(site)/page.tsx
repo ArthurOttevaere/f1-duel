@@ -1,13 +1,13 @@
 import Link from "next/link";
 import Arrow from "@/components/Arrow";
 import NextRaceLine from "@/components/NextRaceLine";
-import NextRaceCountdown from "@/components/NextRaceCountdown";
-import HeroRaceCard from "@/components/HeroRaceCard";
+import HeroFloat from "@/components/home/HeroFloat";
 import BoldCall, { multiplierOf, type BoldCallData } from "@/components/home/BoldCall";
-import { ChapterHead, ChapterTag, FeatureRow, Stage } from "@/components/home/Chapter";
+import { ChapterHead, FeatureRow, Stage } from "@/components/home/Chapter";
 import ChapterIndex from "@/components/home/ChapterIndex";
+import FinishCard from "@/components/home/FinishCard";
 import CountUp from "@/components/home/CountUp";
-import DuelSlider from "@/components/home/DuelSlider";
+import CallChart from "@/components/home/CallChart";
 import MatrixLive from "@/components/home/MatrixLive";
 import PickBoardLive from "@/components/home/PickBoardLive";
 import Reveal from "@/components/home/Reveal";
@@ -89,6 +89,23 @@ export default async function Home() {
         {/* Telemetry, not atmosphere — and on a 390px screen it is a third
             texture behind type that already has to share with a glow. */}
         <div className="hero-grid hidden sm:block" />
+        {/* The circuit once more, blurred and huge behind the floating card:
+            the hero's motion, drawn from its own asset (DESIGN §6.3). */}
+        {trace && (
+          <svg
+            aria-hidden
+            viewBox={`0 0 ${trace.width} ${trace.height}`}
+            className="hero-ghost hidden lg:block"
+          >
+            <path
+              d={trace.path}
+              fill="none"
+              stroke="var(--color-race)"
+              strokeWidth={Math.max(trace.width, trace.height) * 0.03}
+              strokeLinejoin="round"
+            />
+          </svg>
+        )}
         {/* Fade the bottom to the page background so the trace's glow is never
             cut at the transition into the next section. Eight rem, and no
             more: it was tried at fourteen and fourteen reaches far enough up
@@ -179,9 +196,10 @@ export default async function Home() {
               raced — the hero simply carries no ornament, which is better
               than carrying somebody else's circuit. */}
           {trace && race && (
-            <HeroRaceCard
+            <HeroFloat
               trace={trace}
               race={race}
+              last={lastRace}
               className="rise-in rise-in-3 hidden lg:block"
             />
           )}
@@ -206,7 +224,14 @@ export default async function Home() {
         >
           <span className="font-mono text-[0.65rem] tracking-[0.18em] text-ink-mute uppercase transition-colors group-hover:text-ink-dim sm:text-ink-dim sm:group-hover:text-ink">
             <span className="sm:hidden">Scroll down</span>
-            <span className="hidden sm:inline">
+            {/* From `lg` up the form card beside the headline carries these
+                numbers, so the cue goes back to being an invitation. */}
+            {trace && lastRace?.recent.length ? (
+              <span className="hidden lg:inline">How the duel works</span>
+            ) : null}
+            <span
+              className={`hidden sm:inline ${trace && lastRace?.recent.length ? "lg:hidden" : ""}`}
+            >
               {/* The model's season, not its last Sunday. "2 of 10 exact"
                   was the truth about a race told in the one way that made a
                   fair race sound like a bad one; the cue now says what the
@@ -348,14 +373,14 @@ export default async function Home() {
             <ChapterHead
               tag={<>The last race · Round {lastRace.race.round}</>}
               title={<>The {lastRace.race.name}, called and answered</>}
-              lede={`Left of the line, the ten it filed before the race. Right of it, the ten who finished. Drag it across${
+              lede={`Left, the ten it filed before the race. Right, where each of them really finished. A flat line is an exact call${
                 lastRace.exact > 0
-                  ? " — the rows in green are the ones it got exactly."
-                  : ". Not one of them exact this time: every point it took, it took by being close."
+                  ? "."
+                  : " — and this time there wasn't one: every point it took, it took by being close."
               }`}
             />
             <Reveal className="mt-14 sm:mt-20">
-              <DuelSlider rows={lastRace.rows} raceName={lastRace.race.name} />
+              <CallChart rows={lastRace.rows} raceName={lastRace.race.name} />
             </Reveal>
             <Reveal className="mt-8 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
               <div>
@@ -452,31 +477,10 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* ── The call ── */}
-        <section className="mx-auto w-[min(48rem,calc(100%-2rem))] pt-8 pb-32 text-center sm:pb-40">
-          <Reveal className="flex flex-col items-center">
-            {race ? (
-              <>
-                <ChapterTag>
-                  Round {race.round}
-                  {race.circuit ? ` · ${race.circuit}` : ""}
-                </ChapterTag>
-                <h2 className="display mt-5 text-[2rem] leading-[1.05] font-extrabold tracking-tight sm:text-5xl">
-                  The {race.name} is open
-                </h2>
-                <NextRaceCountdown to={race.race_at} className="mt-10 justify-center" />
-              </>
-            ) : (
-              <h2 className="display text-[2rem] leading-[1.05] font-extrabold tracking-tight sm:text-5xl">
-                Beat the model next season
-              </h2>
-            )}
-            <Link
-              href="/game"
-              className="pressable btn-race mt-12 px-9 py-4 text-base font-semibold"
-            >
-              Make your call
-            </Link>
+        {/* ── The finish ── */}
+        <section className="mx-auto w-[min(72rem,calc(100%-2rem))] pt-8 pb-8">
+          <Reveal>
+            <FinishCard race={race} trace={trace} />
           </Reveal>
         </section>
       </div>

@@ -794,7 +794,15 @@ figcaption {
    of colour that starts and stops between sections. */
 .home-sheet {
   position: relative;
-  background: #0d0f15;
+  /* It dissolves back into the ground over its last 28rem, so it ends under
+     the closing block instead of meeting the footer in a hard edge — a sheet
+     that stops on a line is a band after all (§1.4). */
+  background: linear-gradient(
+    to bottom,
+    #0d0f15 0,
+    #0d0f15 calc(100% - 28rem),
+    var(--color-bg) 100%
+  );
   border-radius: 2rem 2rem 0 0;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.07),
@@ -879,6 +887,24 @@ figcaption {
     box-shadow: inset 0 0 0 1.5px var(--color-ink);
   }
 
+  /* The call chart: the drawing wipes in from the calls' side, and each
+     line fades up in order. */
+  .reveal .call-lines {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 1100ms var(--ease-out-strong) 250ms;
+  }
+  .reveal[data-in] .call-lines {
+    clip-path: inset(0 -10% 0 0);
+  }
+  .reveal .call-line {
+    opacity: 0;
+    transition: opacity 500ms ease;
+    transition-delay: calc(300ms + var(--i, 0) * 90ms);
+  }
+  .reveal[data-in] .call-line {
+    opacity: 1;
+  }
+
   /* The ticket: the bar runs to the model's chance, then the stamp lands. */
   .reveal .bold-bar {
     width: 0;
@@ -925,10 +951,114 @@ figcaption {
   .reveal .mx-cell,
   .reveal .mx-pick,
   .reveal .bold-bar,
-  .reveal .bold-stamp {
+  .reveal .bold-stamp,
+  .reveal .call-lines,
+  .reveal .call-line {
     transition: none !important;
   }
   .slot-drop {
     animation: none;
+  }
+}
+
+/* ─── The hero's floating cards (components/home/HeroFloat.tsx) ───────────
+   Glass that sits *on* the page: a darker, bluer tint than `.glass-chip`, a
+   heavier blur, a lit top edge and the ground-tinted panel shadow. 16px, a
+   step above `--radius-panel`: a card that floats is a different object
+   from a card that sits in the flow (DESIGN §5.4). Desktop only — the phone
+   hero is a different composition (§1.5), so this costs a phone nothing. */
+.float-card {
+  background: rgb(20 22 31 / 0.58);
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 16px;
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    var(--shadow-panel);
+}
+
+/* Over a drawing rather than over text, but legible without the blur too —
+   the blur is an enhancement, the tint is the floor. */
+.float-card--solid {
+  background: rgb(18 20 28 / 0.84);
+}
+
+/* The small card drifts, slowly — 7s for 6px. Enough to read as afloat, not
+   enough to pull the eye off the headline. */
+.float-bob {
+  animation: floatBob 7s var(--ease-in-out-strong) infinite alternate;
+}
+@keyframes floatBob {
+  to { transform: translateY(-6px); }
+}
+
+/* "Open for calls": the one dot on the page that breathes. */
+.live-dot {
+  animation: livePulse 2.4s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(255 30 60 / 0.5); }
+  50% { box-shadow: 0 0 0 5px rgb(255 30 60 / 0); }
+}
+
+/* The circuit again, behind everything: huge, blurred, in the race red — the
+   motion blur behind the hero, drawn from the one figurative asset the site
+   owns instead of a stock photo (§9). Static, so it rasterises once. */
+.hero-ghost {
+  position: absolute;
+  top: 50%;
+  right: -22%;
+  width: 62vw;
+  max-width: 76rem;
+  transform: translateY(-50%) rotate(-8deg);
+  opacity: 0.2;
+  filter: blur(18px);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-bob,
+  .live-dot {
+    animation: none;
+  }
+}
+
+/* The home page's finish line (components/home/FinishCard.tsx): the one big
+   card on the page, lit from the bottom-right, with the circuit ghosted off
+   its edge. 24px — the largest radius on the site, for the largest object. */
+.finish-card {
+  border: 1px solid var(--color-line);
+  border-radius: 24px;
+  background-color: #10121a;
+  background-image:
+    radial-gradient(ellipse 60% 70% at 100% 100%, rgb(200 16 46 / 0.28), transparent 70%),
+    radial-gradient(ellipse 50% 50% at 0% 0%, rgb(255 255 255 / 0.04), transparent 70%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    var(--shadow-panel);
+}
+@media (max-width: 639px) {
+  .finish-card {
+    border-radius: 18px;
+  }
+}
+.finish-ghost {
+  position: absolute;
+  right: -18%;
+  bottom: -30%;
+  width: 80%;
+  opacity: 0.16;
+  filter: blur(14px);
+  pointer-events: none;
+}
+@media (max-width: 767px) {
+  /* §10.3: a phone gets the ghost smaller and sharper-cut. */
+  .finish-ghost {
+    width: 120%;
+    right: -50%;
+    bottom: -12%;
+    filter: blur(8px);
+    opacity: 0.12;
   }
 }

@@ -1609,9 +1609,11 @@ Prix appears in exactly one of two places depending on width. `lib/nextRace.ts`
 is the single request-cached read both of them share, so they cannot disagree
 about which race is next.
 
-- **`lg` and up:** `HeroRaceCard` fills the right column — the circuit trace,
-  a rule, the race name, `MONZA · ROUND 13 · 11 CORNERS`, and the countdown as
-  a four-column lap board. The eyebrow above the headline is hidden here, so
+- **`lg` and up:** `HeroFloat` (components/home) fills the right column — the
+  circuit on a floating glass card with a *Lights out / Corners / Round* stats
+  strip, and a smaller card with the model's last four scores, average and
+  best (`lastRace.recent`, `lastRace.form`), over a huge blurred copy of the
+  circuit (`.hero-ghost`). It replaced `HeroRaceCard` on 2026-11-28. The eyebrow above the headline is hidden here, so
   the headline opens the page.
 - **Below `lg`:** no circuit at all. It used to run in from the top-right
   corner (`HeroTraceBleed`, deleted 2026-08-27) where it landed behind the
@@ -1652,34 +1654,40 @@ an eyebrow's job, and it pushed the headline a third of the way down the hero.
 
 Below the hero, the page is **one sheet of chapters** (2026-11-28,
 `components/home/*`, DESIGN §7.20): an index, *Predict* (`PickBoardLive`),
-*The model* (`MatrixLive`), *The last race* (`DuelSlider` + the model's
+*The model* (`MatrixLive`), *The last race* (`CallChart` + the model's
 total), *Score* (`BoldCall`) and a closing call with the next race's countdown.
 Every mock is real markup over real rows. What a maintainer needs to know:
 
 - **Data.** Two request-cached reads feed all of it: `loadLastRace()`
   (`lib/lastRace.ts` — it lived in `LastRaceProof.tsx`, now deleted; each row
   now carries the driver id for photos) and `latestMatrix()`. The board plays
-  `lastRace.official`; the slider draws `lastRace.rows`; `boldestCall()` in
+  `lastRace.official`; the call chart draws `lastRace.rows` (each row now
+  carries `actual`, where the model's pick really finished); `boldestCall()` in
   `app/(site)/page.tsx` picks, among the ten official finishers, the lowest
   model probability at their exact position — **only when the matrix is the
   scored race's** (`matrix.race.round === lastRace.race.round`; during a race
   weekend the latest matrix is the locked race, not the scored one) and only
   at ×2 or more.
 - **Before the first scored race of a season** the board renders empty and
-  static, the slider chapter (and so the index's "Proof" target, `#last-race`)
+  static, the last-race chapter (and so the index's "Proof" target, `#last-race`)
   is absent, and *Score* is text only. Between seasons the matrix stage is
   absent too and the closing call reads "Beat the model next season".
 - **Motion is home-page-only** and gated: `Reveal` hides under
-  `@media (scripting: enabled)`; the board's loop and the slider's sweep run
-  only while on screen (`lib/useInView.ts`); reduced motion gets every mock in
+  `@media (scripting: enabled)`; the board's loop runs only while on screen (`lib/useInView.ts`); reduced motion gets every mock in
   its finished state.
 - **The hero's scroll cue** now points at `#chapters` (the sheet) rather than
-  at `#last-race`.
+  at `#last-race`, and from `lg` up just says *How the duel works* — the form
+  card beside the headline carries the average and best it used to quote.
+- **`lastRace.recent`** is the model's last four scored Sundays (round, name,
+  total, field summary), newest first, never past the last scored round. It
+  needs `round` from the season's races query.
+- **The page ends on `FinishCard`**, and `.home-sheet` fades into the ground
+  over its last 28rem so it never meets the footer in a seam.
 - `CountUp` takes a named format (`"int"` / `"points"`): passing a function
   from the server page crashes the render ("Functions cannot be passed directly
   to Client Components").
 
-*The proof's tally and the hero's cue* (2026-09-06; the tally is now printed under the slider). The card's foot used to
+*The proof's tally and the hero's cue* (2026-09-06; the tally is now printed under the call chart). The card's foot used to
 say "2 of 10 on the nose" — true, and the one reading of a fair race that makes
 it sound like a bad one, since exact hits are rare by design. It now prints
 the tally largest circle first (`lib/duels.tally`): *7 of its 10 finished in

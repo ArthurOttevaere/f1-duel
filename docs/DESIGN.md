@@ -566,6 +566,8 @@ Grids use `gap-4` between cards, `gap-2`/`gap-1.5` between list rows.
 | --- | --- | --- |
 | 5px | `--radius-control` → `rounded-control` | Anything you press or type into: buttons, fields, chips, list rows, tiles, segments. |
 | 10px | `--radius-panel` → `rounded-panel` | Anything that *holds* things: `.glass-card`, the nav bar, sheets, large panels. |
+| 16px | `.float-card` | A card that floats *over* the page (the hero's two). Not a token: one consumer. |
+| 24px | `.finish-card` | The home page's finish card, the largest object on the site (18px on a phone). |
 | 9999px | `rounded-full` | A badge, a status dot — and shapes that genuinely are circles. |
 | 0 | *(nothing)* | Bars and stripes. |
 
@@ -723,24 +725,29 @@ not come back — one light source means one.**
 
 **It has two forms, and they never appear together.**
 
-*From `lg` up — `HeroRaceCard`.* The right-hand column of the hero: the
-circuit, a hairline rule, then what it is and how long is left.
+*From `lg` up — `HeroFloat`* (2026-11-28, replacing `HeroRaceCard`). The
+circuit on a **floating glass card** (`.float-card`): a header line
+(`NEXT · ROUND 22` and a breathing red `OPEN FOR CALLS` dot), the trace, the
+race name and venue, then a stats strip along the foot — *Lights out*
+(ticking `NextRaceCountdown variant="clock"`, `2d 19:40:05`), *Corners*,
+*Round* — the way a sports tracker shows a run. The user asked for the hero
+to share the chapters' direction "with the circuit in a kind of floating
+card"; the clock is now one number among three rather than the loudest thing
+in the column.
 
-```
-   ╭──────╮
- ──╯      ╰─╮        ITALIAN GRAND PRIX
-   ╰──╮  ╭─╯         MONZA · ROUND 13 · 11 CORNERS
-      ╰──╯▌
-                     LIGHTS OUT IN
-                     02 : 14 : 06 : 22
-                      D    H    M    S
-```
+A second, smaller card (`.float-card--solid`, drifting 6px over 7s,
+`.float-bob`) sits over the circuit's left edge — over the drawing, never over
+text: **the model, lately**, its last four scores newest first, fading with
+age (1 → 0.24), over its season average and best. Those two numbers used to be
+the hero's scroll cue, which from `lg` up now just says *How the duel works*.
 
-Drawn as content, not wallpaper: full contrast, a red start line, a caption.
-A trace at six per cent behind the headline would have been the aurora again
-with extra steps. **It is not a link** — two labelled buttons sit a few
-centimetres away, and a block of data that lights up under the cursor reads as
-a button somebody forgot to finish.
+Behind both, `.hero-ghost`: the same circuit at 62vw, in race red, 18px
+blur, 20% opacity, rotated −8° and bleeding off the right edge — the motion
+blur of the reference image, drawn from the one figurative asset the site owns
+instead of a photograph (§9). Static, so it rasterises once, and `lg` only.
+
+Still drawn as content, not wallpaper, and **still not a link** — two labelled
+buttons sit a few centimetres away.
 
 *Below `lg` — **nothing**, and that is the decision.* The trace used to run in
 from the top-right corner as `HeroTraceBleed`: oversized, cropped by the hero's
@@ -869,7 +876,7 @@ are `pointer-events: none` decoration drawn with gradients — no images.
 **Two cuts of the same flag, and they must not be confused.** `.checker-edge`
 runs the full width above the footer: it is the end of the *site*.
 `.checker-rule` sits inside the top edge of the home page's last-race stage
-(the duel slider, §7.20): it
+(the call chart, §7.20): it
 is the end of a *race*, and it stays subordinate so the first one keeps its
 weight — smaller squares, no edge highlight, transparent seconds where the
 footer has opaque black, and a card's own edge rather than a band across a
@@ -1519,7 +1526,10 @@ every mock is real markup over real rows, not a recorded clip.
 step lighter than the ground (`#0d0f15`), top corners rounded (2rem, 1.25rem
 on a phone), a hairline of light along the top edge and a shadow cast upwards
 onto the hero. It reads as a page laid over the hero. It is **not a band**
-(§1.4): it starts once and is ended by the footer, never between sections.
+(§1.4): it starts once and never stops between sections — and it does not
+stop on a line at the end either. Its last 28rem fade back into the ground, so
+the sheet dissolves under the finish card instead of meeting the footer in a
+visible seam (the user caught that seam on the first cut).
 
 **The order.** An index, four chapters, a closing call:
 
@@ -1530,11 +1540,14 @@ onto the hero. It reads as a page laid over the hero. It is **not a band**
 2. **Predict** — `PickBoardLive`.
 3. **The model** — `MatrixLive`.
 4. **The last race** (`#last-race`, only once a race is scored) —
-   `DuelSlider`, then the model's total and "Could you have done better?".
+   `CallChart`, then the model's total and "Could you have done better?".
 5. **Score** — `BoldCall`.
-6. **The call** — the next race's round and circuit, "The … is open", the
-   lap-board countdown and one button. "Beat the model next season" between
-   calendars.
+6. **The finish** — `FinishCard`: "Your call. / *Qatar GP.*" (second line in
+   the hero's stencil), one sentence, *Make your call* and *How it's scored*,
+   the circuit and the lap-board clock on the right, the circuit again ghosted
+   off the card's bottom-right corner. The footer's chequered edge runs under
+   it, so the page ends on a finish line. "Beat the model / *next season.*"
+   between calendars.
 
 **A chapter's grammar** (`components/home/Chapter.tsx`): a `ChapterTag`
 (capsule — a badge, so §5.4 allows it — mono, ink-dim), a **centred** display
@@ -1553,7 +1566,7 @@ The centred head is a deliberate exception to the hero's left-aligned rule
 `--radius-panel`, a radial gradient of `race-deep` at 18–20% from one corner
 (`stage--top-left|top-right|bottom-left|bottom-right`). A gradient on the
 panel itself, no blur filter and no extra layer (§10.3). `stage--flush` drops
-the padding for the slider, whose rows are the whole picture.
+the padding for the call chart, whose rows are the whole picture.
 
 **The four mocks, and what each is made of:**
 
@@ -1569,16 +1582,19 @@ the padding for the slider, whose rows are the whole picture.
   enclosing `Reveal`'s `[data-in]`, no JavaScript), then the diagonal is ringed
   cell by cell — the rows are in the order the model filed, so its top 10 *is*
   the diagonal. `10,000 runs` counts up beside it.
-- **`DuelSlider`** (client) — the old proof table as a before/after. The
-  model's ten are set from the left edge, the result from the right, and a
-  draggable line (pointer, or the knob as a `role="slider"`: arrows ±5,
-  Shift ±20, Home/End) decides how much of each shows. An exact row is washed
-  emerald on both layers, so the hits survive any position of the handle. On
-  arrival the handle sweeps once (50 → 74 → 26 → 50, 2.4 s) so nobody has to
-  guess that it moves; the first touch stops it for good. The layers are
-  `aria-hidden` and the same rows are rendered as a real `<table>`,
-  visually hidden. The lede changes on a race with no exact hit, so it never
-  points at green rows that are not there.
+- **`CallChart`** (server + CSS) — the last race as *call → finish*. Left,
+  the model's ten with what each scored; right, the official ten and an
+  eleventh row, *Outside the top 10*; a line from every call to where that
+  driver really finished. **A flat line is an exact call** (emerald, 2.5px), a
+  short slope a near miss (amber), a long one a driver somewhere else (ink-dim);
+  a call that left the top 10 runs to the bucket. Right-hand names the model
+  never picked are dimmed. On arrival the drawing wipes in from the calls'
+  side (`clip-path`) and each line fades up in order. **Not a dash-offset
+  draw**: the SVG is stretched to its box with non-scaling strokes, and WebKit
+  computes the dashes of that combination wrong — the lines came out with
+  their middles missing. It replaced a before/after slider (2026-11-28, same
+  day): the user could not see what the handle was for, and a comparison you
+  have to operate is one half the readers never make.
 - **`BoldCall`** (server + CSS) — of the ten who finished in the points at the
   last race, the one the model gave the least chance of finishing exactly
   there, as a ticket: the model's probability as a bar in its band, the
@@ -1671,8 +1687,9 @@ rows.
 - menu items and the sheet appear with no animation at all,
 - `Reveal` becomes a 300 ms fade with no blur and no travel; the matrix fill,
   the ticket's bar and stamp land in their final state; `PickBoardLive` shows
-  the finished, locked board with no pointer; the slider does not sweep and
-  `CountUp` prints its value.
+  the finished, locked board with no pointer; the call chart is drawn at once;
+  `CountUp` prints its value; the hero's small card stops drifting and the
+  live dot stops breathing.
 
 Any new animation adds its own branch here.
 
@@ -1739,7 +1756,7 @@ real markup, server-rendered from real rows, animated in CSS or a few lines of
 client state. No browser chrome, no phone bezel, no recorded clip: those are
 the clichés that come immediately after "put a screenshot on it", and a clip
 goes stale the day the editor changes. Each mock is `aria-hidden` behind one
-`sr-only` sentence (or, for the slider, a visually hidden table), because a
+`sr-only` sentence (or, for the call chart, a visually hidden table), because a
 picture of ten controls announced as ten controls is a lie with ten rows in it.
 
 No stock photography, no illustration, no icon sprites. The grids, the checkered
@@ -1785,6 +1802,10 @@ a flat dark rectangle that only resolves on the next paint. Under `767px`,
 and shrinks the aurora to roughly half its size at `48px` blur. Same look, a
 fraction of the cost. A new large blur or wide shadow needs a matching entry in
 that block.
+
+The home page's three (2026-11-28): `.hero-ghost` and the hero's
+`.float-card`s are `lg`-only, so a phone never paints them; `.finish-ghost`
+does reach a phone, and drops to 8px blur and 12% there.
 
 ---
 
@@ -2203,6 +2224,6 @@ Layout      w-[min(64rem,calc(100%-2rem))]      default container
 | `web/components/ProbabilityGrid.tsx` | The probability bands and the one reading of the matrix. |
 | `web/components/Wordmark.tsx` | The site's name, every appearance of it. |
 | `web/components/CircuitTrace.tsx` | One circuit, drawn, and the hover marker. Client, for the pointer. |
-| `web/components/HeroRaceCard.tsx` | The hero's right column from `lg`: trace, facts, clock. |
+| `web/components/home/HeroFloat.tsx` | The hero's right column from `lg`: the floating race card and the model's form card. |
 | `web/components/NextRaceLine.tsx` | The hero's eyebrow, and the phone's clock. |
 | `web/lib/circuits.ts` | **Generated.** Circuit geometry — rebuild with `jobs/build_circuit_traces.py`, never edit. |

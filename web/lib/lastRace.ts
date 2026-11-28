@@ -34,6 +34,17 @@ export type LastRaceRow = {
   official: RowDriver | null;
   kind: SlotScore["kind"];
   points: number | null;
+  /** Where the model's pick actually finished — null if unclassified. */
+  actual: number | null;
+};
+
+/** One of the model's recent Sundays, for the hero's form card. */
+export type RecentRace = {
+  round: number;
+  name: string;
+  total: number;
+  /** "Beaten by 3 of 7 players", or null with nobody playing. */
+  field: FieldSummary | null;
 };
 
 export type LastRace = {
@@ -62,6 +73,8 @@ export type LastRace = {
    * than an invented one. Same request-cached call, no query of its own.
    */
   official: string[];
+  /** The model's last scored Sundays, most recent first (up to four). */
+  recent: RecentRace[];
 };
 
 /**
@@ -106,7 +119,7 @@ export const loadLastRace = cache(async (): Promise<LastRace | null> => {
         .eq("season", CURRENT_SEASON),
       // The season's worth of totals — two dozen rows — for the form line.
       supabase.from("model_entries").select("race_id, total"),
-      supabase.from("races").select("id, name").eq("season", CURRENT_SEASON),
+      supabase.from("races").select("id, name, round").eq("season", CURRENT_SEASON),
       fieldSummary(supabase, CURRENT_SEASON),
     ]);
 
@@ -141,12 +154,17 @@ export const loadLastRace = cache(async (): Promise<LastRace | null> => {
       official: cell(finishers.get(i + 1)),
       kind: slot?.kind ?? "miss",
       points: slot?.points ?? null,
+      actual: (() => {
+        const id = slot?.driver ?? entry.predicted_order[i];
+        const p = id ? result.classification[id] : undefined;
+        return typeof p === "number" ? p : null;
+      })(),
     };
   });
 
   const counts = tally(entry.breakdown?.slots);
   const seasonRaces = new Map(
-    ((seasonRacesRes.data as Pick<Race, "id" | "name">[]) ?? []).map((r) => [r.id, r]),
+    ((seasonRacesRes.data as Pick<Race, "id" | "name" | "round">[]) ?? []).map((r) => [r.id, r]),
   );
 
   return {
@@ -162,6 +180,20 @@ export const loadLastRace = cache(async (): Promise<LastRace | null> => {
       seasonRaces,
     ),
     roster: (rosterRes.data as Driver[]) ?? [],
+    recent: ((seasonEntriesRes.data as Pick<ModelEntry, "race_id" | "total">[]) ?? [])
+      .filter((e) => e.total !== null && seasonRaces.has(e.race_id))
+      .map((e) => {
+        const r = seasonRaces.get(e.race_id)!;
+        return {
+          round: r.round,
+          name: r.name,
+          total: Number(e.total),
+          field: field.get(e.race_id) ?? null,
+        };
+      })
+      .filter((r) => r.round <= race.round)
+      .sort((a, b) => b.round - a.round)
+      .slice(0, 4),
     official: Array.from({ length: 10 }, (_, i) => finishers.get(i + 1) ?? "")
       .filter(Boolean),
   };
