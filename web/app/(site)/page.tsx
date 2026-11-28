@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Arrow from "@/components/Arrow";
 import NextRaceLine from "@/components/NextRaceLine";
-import HeroStage from "@/components/home/HeroStage";
+import HeroReveal from "@/components/home/HeroReveal";
 import NextRaceCountdown from "@/components/NextRaceCountdown";
 import BoldCall, { multiplierOf, type BoldCallData } from "@/components/home/BoldCall";
 import { ChapterHead, FeatureRow, Stage } from "@/components/home/Chapter";
@@ -67,12 +67,13 @@ export default async function Home() {
       {/* ─── Hero ─────────────────────────────────────────────────────── */}
       {/* Two compositions (DESIGN §6.3, §1.5).
 
-          **From `lg` up, centred, with a stage under it.** A status pill, the
-          headline across the width, the two buttons, then `HeroStage`: the
-          circuit with a car lapping it and four cards in orbit. It replaced a
-          two-column hero (text left, a glass race card right) that the user
-          found static — "trop figé et peu engageant". The centred head is the
-          title of a picture now, not a paragraph beside one.
+          **From `lg` up, centred, with a stage under it.** The race line,
+          the headline across the width, the two buttons, then `HeroReveal`:
+          a blacked-out F1 car under red light, the model's numbers pinned to
+          it. It replaced a two-column hero (text left, a glass race card
+          right) that the user found static — "trop figé et peu engageant".
+          The centred head is the title of a picture now, not a paragraph
+          beside one.
 
           **Below `lg`, the phone hero the user chose in August (variant A):**
           one light, the headline, one button and a link, a cue at the foot of
@@ -178,38 +179,57 @@ export default async function Home() {
           </div>
         </div>
 
-        {/* The stage. No trace between seasons, or at a venue never raced —
-            then the hero is the centred head alone, on its horizon. */}
-        {trace && (
-          <div className="relative mt-14 hidden lg:block">
-            <HeroStage
-              trace={trace}
-              board={boardOrder}
-              bold={
-                bold
-                  ? {
-                      driver: bold.driver,
-                      position: bold.position,
-                      probability: bold.probability,
-                      points: 10 * multiplierOf(bold.probability),
-                      raceName: bold.raceName,
-                    }
-                  : null
-              }
-              recent={lastRace?.recent ?? []}
-              form={lastRace?.form ?? null}
-              field={
-                lastRace?.field
-                  ? {
-                      raceName: lastRace.race.name,
-                      beat: lastRace.field.beat,
-                      players: lastRace.field.players,
-                    }
-                  : null
-              }
-            />
-          </div>
-        )}
+        {/* The car, under the lights (DESIGN §6.3). From `lg` up only: the
+            phone hero is the composition chosen in August. */}
+        <div className="relative mt-6 hidden lg:block">
+          <HeroReveal
+            callouts={[
+              {
+                x: 56,
+                y: 6,
+                dir: "up",
+                side: "left",
+                value: "10,000",
+                label: "race simulations a Grand Prix",
+              },
+              ...(lastRace?.form
+                ? [
+                    {
+                      x: 88,
+                      y: 11,
+                      dir: "up" as const,
+                      side: "left" as const,
+                      value: `${formatPoints(Number(lastRace.form.average.toFixed(1)))} pts`,
+                      label: lastRace.form.best
+                        ? `its average · best ${formatPoints(lastRace.form.best.points)}`
+                        : "its average a race",
+                    },
+                  ]
+                : []),
+              {
+                x: 6,
+                y: 78,
+                dir: "down",
+                side: "right",
+                value: "8 seasons",
+                label: "of Formula 1 in its training",
+              },
+              ...(lastRace?.field && lastRace.field.players > 0
+                ? [
+                    {
+                      x: 47,
+                      y: 84,
+                      dir: "down" as const,
+                      side: "right" as const,
+                      value: `${lastRace.field.beat} of ${lastRace.field.players}`,
+                      label: `players beat it at ${lastRace.race.name.replace(" Grand Prix", "")}`,
+                    },
+                  ]
+                : []),
+            ]}
+            caption="The opponent · its call stays under cover until lights out"
+          />
+        </div>
 
         {/* The foot of the phone hero, and the one thing that says the page
             continues. From `lg` up the stage running off the fold says it.

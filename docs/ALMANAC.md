@@ -1610,12 +1610,14 @@ width. `lib/nextRace.ts`
 is the single request-cached read both of them share, so they cannot disagree
 about which race is next.
 
-- **`lg` and up:** a status pill (round, race, ticking clock) over a centred
-  headline and buttons, then `HeroStage` (components/home): the circuit with a
-  car lapping it (`CircuitTrace lap`, SVG `animateMotion`) and four orbiting
-  cards fed by `lastRace` (`official`, `recent`, `form`, `field`) and
-  `boldestCall()`. A card whose data is missing is simply not drawn. The
-  ground is `.hero-sky`; `.hero-grid` is gone. `NextRaceLine` is hidden here.
+- **`lg` and up:** the race line (round, race, ticking clock) over a centred
+  headline and the two buttons (the primary split, `.cta-split`), then
+  `HeroReveal` (components/home): a still of a blacked-out F1 car under red
+  light (`web/public/home/car-teaser*.webp`, rendered from a CC BY 4.0 model
+  by `brand/car-teaser/` — see its README to re-render; the 45 MB model is not
+  committed), with pins for the model's numbers fed by `lastRace` (`form`,
+  `field`). A pin whose data is missing is not drawn. The ground is
+  `.hero-sky`. `NextRaceLine` is hidden here.
 - **Below `lg`:** no circuit at all. It used to run in from the top-right
   corner (`HeroTraceBleed`, deleted 2026-08-27) where it landed behind the
   first line anyone reads, on a screen that was already carrying five blocks of

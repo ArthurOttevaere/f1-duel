@@ -566,7 +566,6 @@ Grids use `gap-4` between cards, `gap-2`/`gap-1.5` between list rows.
 | --- | --- | --- |
 | 5px | `--radius-control` → `rounded-control` | Anything you press or type into: buttons, fields, chips, list rows, tiles, segments. |
 | 10px | `--radius-panel` → `rounded-panel` | Anything that *holds* things: `.glass-card`, the nav bar, sheets, large panels. |
-| 16px | `.float-card` | A card that floats *over* the page — the hero stage's four. Not a token: one consumer. |
 | 24px | `.finish-card` | The home page's finish card, the largest object on the site (18px on a phone). |
 | 9999px | `rounded-full` | A badge, a status dot — and shapes that genuinely are circles. |
 | 0 | *(nothing)* | Bars and stripes. |
@@ -725,11 +724,13 @@ not come back — one light source means one.**
 
 **It has two forms, and they never appear together.**
 
-*From `lg` up — a centred head and `HeroStage`* (2026-11-28). Two cuts on
-the same day, and the second is the one that stands. The two-column hero
+*From `lg` up — a centred head and `HeroReveal`* (2026-11-28). Four cuts on
+the same day; the last is the one that stands. The two-column hero
 (text left, the race card right) was found static — "trop figé et peu
 engageant" — and the first answer, the circuit on a glass card with a second
-card laid over its corner, was refused for exactly that overlap. What shipped:
+card laid over its corner, was refused for exactly that overlap; the third,
+the circuit with a lapping car and four cards in orbit (`HeroStage`), for
+being "le circuit en 2D posé avec des trucs autour". What shipped:
 
 - **The head is centred** and owns the width: the **race line** (a caption
   off a timing screen — two fading hairlines, `R22 · QATAR GRAND PRIX`, a red
@@ -739,33 +740,40 @@ card laid over its corner, was refused for exactly that overlap. What shipped:
   `text-7xl` — the 60px cap existed for a 600px column that is gone — the
   sentence, the two buttons. The left-aligned rule of §5 still holds below
   `lg`.
-- **The stage** (`components/home/HeroStage.tsx`, 36rem tall, running off the
-  fold so the page says it continues without a cue): the circuit in the
-  middle with **a car lapping it** — `CircuitTrace lap`, an SVG
-  `animateMotion` along the lap's own path, a white dot in a red halo, nine
-  seconds a lap — and **four cards in orbit** on two hairline ellipses, each a
-  different reason to play, each read off real rows: *Your top 10* (three
-  filled slots, the fourth open), *The call it didn't make* (the bold-call
-  ticket in miniature), *The model, lately* (its last six scores as bars, the
-  newest in red, average and best — the information of the refused overlap,
-  given its own card) and the last race's field (*2 of 2 players beat the
-  model*, with a split bar).
-- **Motion, layered so nothing stops and nothing shouts:** each card enters
-  once (`.stage-in`, staggered 260–620ms), then drifts on its own period
-  (`.drift`, 7.5–9s, alternate); the whole orbit leans towards the pointer by
-  depth (`.layer`, `--mx/--my` written from a `pointermove` listener straight
-  to CSS custom properties — no re-render; mouse only); the bars grow once.
-  Each card is tilted −5° to +5°. Three nested elements, so the three
-  transforms never fight. Reduced motion: no lap, no drift, no lean, a fade.
+- **The car, under the lights** (`components/home/HeroReveal.tsx`): a
+  Formula 1 car in profile, seen a little from above, blacked out and lit in
+  red — the way a team teases a car before its launch. It is **a still
+  rendered from a real 3D model** ("2027 Formula 1 Car", Abu Saif, CC BY 4.0,
+  credited on `/contact`): every material replaced by glossy black, matte
+  tyres, the rain light left lit, a wall of red light behind it, a soft-shadow
+  floor. The model has no textures, so there is no livery and no mark to hide
+  — the teaser is a choice of light, not a blur over a logo. 94 KB at 2400px,
+  40 KB at 1200px, WebP with alpha; the rig that makes it is
+  `brand/car-teaser/`. The site never loads the model.
+- **The stage around it:** `.car-wall`, two sets of concentric red rings that
+  interfere like an LED wall at a launch, faded out at every edge;
+  `.car-floor`, a turntable seen at a low angle whose rim catches the light
+  (from `lg` up it replaces `.hero-sky`'s horizon line, which is hidden).
+- **Pins, not cards.** The opponent's numbers are pinned to the car like an
+  engineering reveal — a lit red dot on a part, a hairline leader, a number
+  in display type over a mono label: *10,000 race simulations a Grand Prix*
+  (airbox), *42.3 pts, its average · best 71* (rear wing), *8 seasons of
+  Formula 1 in its training* (front wing), *2 of 2 players beat it at Las
+  Vegas* (floor). A pin whose data is missing is not drawn. Under the
+  turntable, one mono caption: *The opponent · its call stays under cover
+  until lights out* — the model's entry really is hidden until the lock.
+- **Motion is the reveal:** the lights come up once (`.car-img`, from 4%
+  brightness, 2.4s); a band of light sweeps the bodywork every eight seconds
+  (`.car-sweep`, a gradient **masked to the render's own alpha**, so it can
+  only ever cross the car); the wall and the car lean a few pixels with the
+  pointer, the wall further (`--mx/--my` written to CSS, no re-render); the
+  pins draw in after the lights. Reduced motion: none of it, the car lit.
 - **The ground is `.hero-sky`**, replacing the grid and the blurred ghost
-  circuit: a horizon of `race-deep` light rising from below the stage, a
-  cooler wash from above, and the crest of a huge ellipse drawn as one lit
-  hairline just under the circuit, so the track rests on the horizon. One
-  light, still (§6.3's rule); it moved from behind the circuit to under it.
-- The stage's cards are pictures (`aria-hidden`); the sentence under the
-  headline and the chapters carry the same facts in words.
+  circuit: a red horizon from below, a cooler wash from above.
 
 The sheet (§7.20) rises 1.5rem over the bottom of the stage (`lg:-mt-6`).
+The circuit trace is no longer drawn in the hero; `CircuitTrace` lives on in
+`FinishCard`, at the end of the page.
 
 *Below `lg` — **nothing**, and that is the decision.* The trace used to run in
 from the top-right corner as `HeroTraceBleed`: oversized, cropped by the hero's
@@ -1776,7 +1784,12 @@ see is a setting that escaped into the layout, and a colour emoji was the one
 glyph on the site that came from outside the type. The country is still
 collected, and still private.
 
-**There are no other images — including the product shots.** The home
+**One photograph-like image, and it is rendered, not shot.** The hero's car
+(§6.3) is a still from a CC BY 3D model under the site's own light, made by a
+rig in the repository — not stock, not a press photo, nothing with a team's
+or a sponsor's mark. Anything else that looks like a picture is markup:
+
+**No other images — including the product shots.** The home
 page shows the product four times (§7.20) and none of them is a picture: the
 pick board, the matrix, the last race and the bold-call ticket are each the
 real markup, server-rendered from real rows, animated in CSS or a few lines of
@@ -1786,7 +1799,8 @@ goes stale the day the editor changes. Each mock is `aria-hidden` behind one
 `sr-only` sentence (or, for the call chart, a visually hidden table), because a
 picture of ten controls announced as ten controls is a lie with ten rows in it.
 
-No stock photography, no illustration, no icon sprites. The grids, the checkered
+No stock photography, no illustration, no icon sprites — the car above is the
+one raster, and it is a render the project owns the rig for. The grids, the checkered
 edge and the glows are CSS; the circuit trace (§6.3) is an inline `<path>`
 generated from telemetry, not an asset anyone drew.
 
@@ -1830,8 +1844,9 @@ and shrinks the aurora to roughly half its size at `48px` blur. Same look, a
 fraction of the cost. A new large blur or wide shadow needs a matching entry in
 that block.
 
-The home page's (2026-11-28): the hero stage's `.float-card`s are `lg`-only,
-so a phone never paints their blur; `.hero-sky` is gradients, no filter;
+The home page's (2026-11-28): the hero's car stage is `lg`-only, so a phone
+never paints it, and it has no blur at all — the wall is gradients, the
+lights-up is a one-off `filter: brightness` on one image; `.hero-sky` is gradients, no filter;
 `.finish-ghost` does reach a phone, and drops to 8px blur and 12% there.
 
 ---
@@ -2251,6 +2266,6 @@ Layout      w-[min(64rem,calc(100%-2rem))]      default container
 | `web/components/ProbabilityGrid.tsx` | The probability bands and the one reading of the matrix. |
 | `web/components/Wordmark.tsx` | The site's name, every appearance of it. |
 | `web/components/CircuitTrace.tsx` | One circuit, drawn, and the hover marker. Client, for the pointer. |
-| `web/components/home/HeroStage.tsx` | The hero's picture from `lg`: the lapping circuit and the four orbiting cards. |
+| `web/components/home/HeroReveal.tsx` | The hero's picture from `lg`: the rendered car, its wall, turntable, sweep and pins. |
 | `web/components/NextRaceLine.tsx` | The hero's eyebrow, and the phone's clock. |
 | `web/lib/circuits.ts` | **Generated.** Circuit geometry — rebuild with `jobs/build_circuit_traces.py`, never edit. |

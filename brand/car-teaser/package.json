@@ -1,0 +1,11 @@
+{
+  "name": "car-teaser-rig",
+  "private": true,
+  "type": "module",
+  "description": "Renders web/public/home/car-teaser*.webp from the CC BY 3D model. See README.md.",
+  "dependencies": {
+    "playwright-core": "1.61.0",
+    "sharp": "0.35.6",
+    "three": "0.187.0"
+  }
+}

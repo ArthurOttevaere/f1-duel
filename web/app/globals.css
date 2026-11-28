@@ -952,23 +952,6 @@ figcaption {
   }
 }
 
-/* ─── The hero's floating cards (components/home/HeroFloat.tsx) ───────────
-   Glass that sits *on* the page: a darker, bluer tint than `.glass-chip`, a
-   heavier blur, a lit top edge and the ground-tinted panel shadow. 16px, a
-   step above `--radius-panel`: a card that floats is a different object
-   from a card that sits in the flow (DESIGN §5.4). Desktop only — the phone
-   hero is a different composition (§1.5), so this costs a phone nothing. */
-.float-card {
-  background: rgb(20 22 31 / 0.58);
-  border: 1px solid rgb(255 255 255 / 0.1);
-  border-radius: 16px;
-  -webkit-backdrop-filter: blur(22px) saturate(140%);
-  backdrop-filter: blur(22px) saturate(140%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.08),
-    var(--shadow-panel);
-}
-
 /* "Open for calls": the one dot on the page that breathes. */
 .live-dot {
   animation: livePulse 2.4s ease-in-out infinite;
@@ -1023,52 +1006,6 @@ figcaption {
   }
 }
 
-/* ─── The hero stage (components/home/HeroStage.tsx, DESIGN §6.3) ─────────
-   Three motions, layered so that nothing stops and nothing shouts:
-   `.layer` leans towards the pointer by its own depth (custom properties set
-   from JS, no re-render), `.drift` floats each card on its own period, and
-   `.stage-in` brings each piece in once, staggered. Separate elements, so the
-   three transforms never fight over one property. */
-.hero-stage {
-  --mx: 0;
-  --my: 0;
-}
-.hero-stage .layer {
-  transform: translate3d(
-    calc(var(--mx) * var(--depth, 10) * -1.6px),
-    calc(var(--my) * var(--depth, 10) * -1.2px),
-    0
-  );
-  transition: transform 700ms var(--ease-out-strong);
-}
-.hero-stage .stage-in {
-  opacity: 0;
-  transform: translateY(26px) scale(0.96);
-  animation: stageIn 900ms var(--ease-out-strong) forwards;
-  animation-delay: var(--in, 0ms);
-}
-@keyframes stageIn {
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.hero-stage .drift {
-  animation: drift var(--period, 8s) var(--ease-in-out-strong) infinite alternate;
-}
-@keyframes drift {
-  from { transform: translateY(5px); }
-  to { transform: translateY(-7px); }
-}
-.hero-stage .bar-grow {
-  transform-origin: bottom;
-  animation: barGrow 700ms var(--ease-out-strong) both;
-  animation-delay: calc(900ms + var(--bi, 0) * 80ms);
-}
-@keyframes barGrow {
-  from { transform: scaleY(0); }
-}
-
 /* The hero's new ground: a horizon of race-red light rising from below the
    stage, a cooler wash from the top, and nothing else — the grid and the
    blurred ghost circuit are gone from the hero. The horizon is the one light;
@@ -1111,12 +1048,6 @@ figcaption {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .hero-stage .layer { transition: none; }
-  .hero-stage .stage-in { animation: fade 300ms ease forwards; transform: none; }
-  .hero-stage .drift,
-  .hero-stage .bar-grow { animation: none; }
-}
 
 /* ─── The hero's primary button (DESIGN §7.2) ───────────────────────────────
    `.btn-race` cut in two: the label, and the arrow in its own darker cell —
@@ -1160,4 +1091,151 @@ figcaption {
     transition: none;
     transform: translateX(-120%);
   }
+}
+
+/* ─── The car reveal (components/home/HeroReveal.tsx, DESIGN §6.3) ─────────
+   A launch stage in four layers: a wall of red light in concentric arcs, a
+   turntable, the car, and pins. Motion is the reveal itself — the lights come
+   up once, a band of light sweeps the bodywork, the stage leans with the
+   pointer — and every bit of it is off under reduced motion. */
+.car-stage {
+  --mx: 0;
+  --my: 0;
+}
+
+/* Two sets of rings that interfere, like an LED wall at a launch, washed in
+   the race red and faded out at every edge. */
+.car-wall {
+  position: absolute;
+  inset: -4rem -8% 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 55% at 50% 58%, rgb(200 16 46 / 0.5), rgb(200 16 46 / 0.12) 55%, transparent 75%),
+    repeating-radial-gradient(circle at 34% 60%, rgb(255 30 60 / 0.1) 0 3.2rem, rgb(255 30 60 / 0.02) 3.2rem 6.4rem),
+    repeating-radial-gradient(circle at 66% 60%, rgb(255 30 60 / 0.1) 0 3.2rem, rgb(255 30 60 / 0.02) 3.2rem 6.4rem);
+  -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 56%, #000 30%, transparent 74%);
+  mask-image: radial-gradient(ellipse 58% 62% at 50% 56%, #000 30%, transparent 74%);
+  transform: translate3d(calc(var(--mx) * -22px), calc(var(--my) * -10px), 0);
+  transition: transform 900ms var(--ease-out-strong);
+}
+
+/* The turntable: a dark disc seen at a low angle, its rim catching the light. */
+.car-floor {
+  position: absolute;
+  left: -7%;
+  right: -7%;
+  bottom: -13%;
+  height: 38%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse 50% 50% at 50% 45%, rgb(255 40 60 / 0.16), rgb(18 6 10 / 0.92) 58%, rgb(10 4 7 / 0.9) 70%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 90 110 / 0.35),
+    0 30px 60px -20px rgb(0 0 0 / 0.8);
+}
+
+.car-lean {
+  transform: translate3d(calc(var(--mx) * 8px), calc(var(--my) * 4px), 0);
+  transition: transform 900ms var(--ease-out-strong);
+}
+
+/* The lights come up, once. */
+.car-img {
+  animation: carLights 2400ms var(--ease-in-out-strong) both;
+}
+@keyframes carLights {
+  from {
+    filter: brightness(0.04);
+    transform: scale(1.015);
+  }
+  45% {
+    filter: brightness(0.5);
+  }
+}
+
+/* A band of light across the bodywork, masked to the car's own alpha. */
+.car-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 42%, rgb(255 255 255 / 0.28) 50%, transparent 58%);
+  background-size: 260% 100%;
+  background-position: 160% 0;
+  mix-blend-mode: screen;
+  -webkit-mask-image: var(--car);
+  mask-image: var(--car);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  animation: carSweep 8s var(--ease-in-out-strong) 2.1s infinite;
+}
+@keyframes carSweep {
+  0% { background-position: 160% 0; }
+  32%, 100% { background-position: -60% 0; }
+}
+
+/* The pins: a lit dot on the car, a hairline leader, the number. */
+.car-pin {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: pinIn 700ms var(--ease-out-strong) both;
+  animation-delay: calc(1500ms + var(--pi, 0) * 180ms);
+}
+@keyframes pinIn {
+  from { opacity: 0; }
+}
+.car-pin-dot {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-race);
+  box-shadow: 0 0 0 4px rgb(255 30 60 / 0.22), 0 0 14px rgb(255 30 60 / 0.75);
+}
+.car-pin-line {
+  position: absolute;
+  left: -0.5px;
+  width: 1px;
+  height: 3.75rem;
+  animation: pinLine 600ms var(--ease-out-strong) both;
+  animation-delay: calc(1600ms + var(--pi, 0) * 180ms);
+}
+.car-pin--up .car-pin-line {
+  bottom: 0;
+  transform-origin: bottom;
+  background: linear-gradient(to top, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12));
+}
+.car-pin--down .car-pin-line {
+  top: 0;
+  transform-origin: top;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12));
+}
+@keyframes pinLine {
+  from { transform: scaleY(0); }
+}
+.car-pin-text {
+  position: absolute;
+  animation: pinIn 600ms var(--ease-out-strong) both;
+  animation-delay: calc(1900ms + var(--pi, 0) * 180ms);
+}
+.car-pin--up .car-pin-text { bottom: 2.6rem; }
+.car-pin--down .car-pin-text { top: 2.6rem; }
+.car-pin--right .car-pin-text { left: 0.75rem; }
+.car-pin--left .car-pin-text { right: 0.75rem; text-align: right; }
+
+@media (min-width: 1024px) {
+  /* The turntable is the horizon from `lg` up. */
+  .hero-sky::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car-wall,
+  .car-lean { transition: none; }
+  .car-img,
+  .car-sweep,
+  .car-pin,
+  .car-pin-line,
+  .car-pin-text { animation: none; }
+  .car-sweep { display: none; }
 }

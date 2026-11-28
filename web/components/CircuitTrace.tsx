@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useId, useRef } from "react";
-import { usePrefersReducedMotion } from "@/lib/useInView";
+import { useCallback, useRef } from "react";
 import type { CircuitTrace as Trace } from "@/lib/circuits";
 
 /** Samples along the path, in viewBox units. Enough that the nearest one is
@@ -20,7 +19,7 @@ const MAX_ASPECT = 0.75;
  * A circuit, drawn as one closed hairline.
  *
  * The drawing and nothing else — no caption, no facts, no clock. Those belong
- * to whatever is showing the circuit (`HeroStage` and `FinishCard` today), because the same
+ * to whatever is showing the circuit (`FinishCard` today), because the same
  * shape will want a different legend on a race page than it does in a hero.
  *
  * This is the hero's ornament, and it replaced two blurred radial gradients.
@@ -38,22 +37,12 @@ const MAX_ASPECT = 0.75;
 export default function CircuitTrace({
   trace,
   interactive = false,
-  lap = false,
   className = "",
 }: {
   trace: Trace;
   interactive?: boolean;
-  /**
-   * A car lapping the circuit, for ever — the home hero's one perpetual
-   * motion (DESIGN §6.3). SVG `animateMotion` along the lap's own path, so it
-   * can only ever be on the track; off under reduced motion.
-   */
-  lap?: boolean;
   className?: string;
 }) {
-  // React ids carry punctuation («r1» / :r1:); a URL fragment wants none.
-  const pathId = `lap-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  const reduced = usePrefersReducedMotion();
   const { path, width, height, start, location } = trace;
 
   const svgRef = useRef<SVGSVGElement>(null);
@@ -155,7 +144,6 @@ export default function CircuitTrace({
       >
         <path
           ref={pathRef}
-          id={pathId}
           d={path}
           fill="none"
           stroke="currentColor"
@@ -175,22 +163,6 @@ export default function CircuitTrace({
             vectorEffect="non-scaling-stroke"
           />
         </g>
-
-        {lap && !reduced && (
-          // A lit car and a soft halo, one lap every nine seconds.
-          <g aria-hidden>
-            <circle r={r * 3.4} fill="var(--color-race)" opacity={0.22}>
-              <animateMotion dur="9s" repeatCount="indefinite" rotate="auto">
-                <mpath href={`#${pathId}`} />
-              </animateMotion>
-            </circle>
-            <circle r={r * 1.15} fill="#fff">
-              <animateMotion dur="9s" repeatCount="indefinite" rotate="auto">
-                <mpath href={`#${pathId}`} />
-              </animateMotion>
-            </circle>
-          </g>
-        )}
 
         {interactive && (
           // The marker: a lit dot, plus a wider soft ring so it reads as a car
