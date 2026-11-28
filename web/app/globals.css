@@ -1117,3 +1117,47 @@ figcaption {
   .hero-stage .drift,
   .hero-stage .bar-grow { animation: none; }
 }
+
+/* ─── The hero's primary button (DESIGN §7.2) ───────────────────────────────
+   `.btn-race` cut in two: the label, and the arrow in its own darker cell —
+   a pit board's split, not a capsule with an icon in it. On hover the arrow
+   slides and a band of light crosses the paint once, the way a light sweeps
+   a car at a reveal. */
+.cta-split {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    var(--shadow-race);
+}
+.cta-split-cell {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  background: rgb(0 0 0 / 0.18);
+  border-left: 1px solid rgb(255 255 255 / 0.16);
+  transition: background-color 200ms var(--ease-out-strong);
+}
+.cta-split:hover .cta-split-cell {
+  background: rgb(0 0 0 / 0.08);
+}
+.cta-split::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.26) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.cta-split:hover::after {
+  transform: translateX(120%);
+  transition: transform 750ms var(--ease-out-strong);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-split:hover::after {
+    transition: none;
+    transform: translateX(-120%);
+  }
+}

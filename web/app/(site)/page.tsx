@@ -90,18 +90,28 @@ export default async function Home() {
             className="rise-in mb-6 sm:mb-5"
           />
 
-          {/* The status pill — the one line above the headline from `lg` up:
-              which race is open, and how long it stays open. */}
+          {/* The race line — the one line above the headline from `lg` up.
+              Not a pill: a capsule with a coloured badge inside it is the
+              most generated shape a hero has (the user's word: "IA"). This
+              is a caption off a timing screen — two hairlines, a red tick
+              like the start line on the circuit, the clock in tabular
+              figures. */}
           {race && trace && (
-            <p className="rise-in mb-8 hidden items-center gap-3 rounded-full border border-line bg-glass py-1.5 pr-4 pl-1.5 text-sm text-ink-dim backdrop-blur lg:inline-flex">
-              <span className="flex items-center gap-2 rounded-full bg-race-deep px-3 py-1 font-mono text-[0.65rem] tracking-[0.16em] text-ink uppercase">
-                <span aria-hidden className="live-dot size-1.5 rounded-full bg-ink" />
-                Round {race.round}
+            <p className="rise-in mb-9 hidden w-full max-w-2xl items-center gap-4 font-mono text-[0.68rem] tracking-[0.2em] text-ink-mute uppercase lg:flex">
+              <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-transparent to-line-hi" />
+              <span className="text-ink-dim">
+                R{race.round} · {race.name}
               </span>
+              <span aria-hidden className="h-3 w-0.5 bg-race" />
               <span>
-                {race.name} · lights out in{" "}
-                <NextRaceCountdown to={race.race_at} variant="clock" className="text-ink" />
+                Lights out{" "}
+                <NextRaceCountdown
+                  to={race.race_at}
+                  variant="clock"
+                  className="ml-1 text-[0.8rem] tracking-[0.08em] text-ink"
+                />
               </span>
+              <span aria-hidden className="h-px flex-1 bg-gradient-to-l from-transparent to-line-hi" />
             </p>
           )}
 
@@ -121,11 +131,19 @@ export default async function Home() {
           {/* Below `sm` the secondary is a link under the primary (§7.9); from
               `sm` up both are buttons, side by side. */}
           <div className="rise-in rise-in-4 mt-12 flex w-full flex-col items-start gap-5 sm:mt-10 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
+            {/* The primary is two parts, like a pit board: the label, and
+                the arrow in its own darker cell that slides on hover while a
+                band of light crosses the paint. */}
             <Link
               href="/game"
-              className="pressable btn-race w-full px-8 py-4 text-center text-base font-semibold sm:w-auto sm:py-3.5"
+              className="pressable btn-race cta-split group w-full sm:w-auto"
             >
-              Play F1 Duel
+              <span className="flex-1 px-8 py-4 text-center text-base font-semibold sm:py-3.5">
+                Play F1 Duel
+              </span>
+              <span aria-hidden className="cta-split-cell">
+                <Arrow className="size-5 group-hover:translate-x-1" />
+              </span>
             </Link>
             <Link
               href="/model"
@@ -134,10 +152,27 @@ export default async function Home() {
               <span className="group-hover:underline">Explore the model</span>
               <Arrow />
             </Link>
+            {/* The secondary carries the model's mark — a corner of its
+                matrix with the played diagonal — which lights on hover. */}
             <Link
               href="/model"
-              className="pressable glass-chip hidden rounded-control px-8 py-3.5 text-center text-base font-semibold text-ink transition-colors hover:border-line-hi sm:inline-block"
+              className="pressable glass-chip group hidden items-center gap-3 rounded-control px-7 py-3.5 text-base font-semibold text-ink transition-colors hover:border-line-hi sm:inline-flex"
             >
+              <svg aria-hidden viewBox="0 0 15 15" className="size-4 text-ink-mute transition-colors duration-200 group-hover:text-race">
+                {[0, 1, 2].flatMap((r) =>
+                  [0, 1, 2].map((c) => (
+                    <rect
+                      key={`${r}${c}`}
+                      x={c * 5.25}
+                      y={r * 5.25}
+                      width="4.25"
+                      height="4.25"
+                      fill="currentColor"
+                      opacity={r === c ? 1 : 0.28}
+                    />
+                  )),
+                )}
+              </svg>
               Explore the model
             </Link>
           </div>

@@ -731,9 +731,11 @@ the same day, and the second is the one that stands. The two-column hero
 engageant" — and the first answer, the circuit on a glass card with a second
 card laid over its corner, was refused for exactly that overlap. What shipped:
 
-- **The head is centred** and owns the width: a status pill (`ROUND 22` on
-  `race-deep` with a breathing dot, then *Qatar Grand Prix · lights out in*
-  and the ticking `NextRaceCountdown variant="clock"`), the headline at
+- **The head is centred** and owns the width: the **race line** (a caption
+  off a timing screen — two fading hairlines, `R22 · QATAR GRAND PRIX`, a red
+  tick like the circuit's start line, `LIGHTS OUT` and the ticking
+  `NextRaceCountdown variant="clock"`; it replaced a capsule with a red
+  badge inside, which the user read as generated), the headline at
   `text-7xl` — the 60px cap existed for a 600px column that is gone — the
   sentence, the two buttons. The left-aligned rule of §5 still holds below
   `lg`.
@@ -1027,6 +1029,15 @@ heading and a red button, sitting there from the moment the page loads. It is a
 band (§1.4), it out-shouts everything around it including the routine control
 next to it, and a box that is loud before anything has happened is a box people
 stop reading — which is the opposite of what a destructive control wants.
+
+**The hero's primary is split** (`.cta-split`, 2026-11-28): `.btn-race`
+cut into the label and a 3.5rem arrow cell (`rgb(0 0 0 / .18)`, a white
+hairline between) — a pit board's split rather than a capsule with an icon in
+it. On hover the arrow slides and a band of light crosses the paint once
+(750ms), the way a light sweeps a car at a reveal; an inner top highlight
+lifts it. The hero's secondary carries the model's mark (a 3×3 corner of the
+matrix, diagonal lit) that turns red on hover. Hero only: everywhere else the
+plain variants stand.
 
 ### 7.3 Chips and badges
 
