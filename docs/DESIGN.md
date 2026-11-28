@@ -207,7 +207,7 @@ Three, all drawn in CSS, all borrowed from the sport rather than from a UI kit:
 | **Checkered edge** (`.checker-edge`) | Above the footer, on the race poster | The end of the page as a finish line |
 | **Checkered rule** (`.checker-rule`) | The top edge of the last-race card | The end of *a race*. Same two rows, smaller squares, unlit edge — see §6.4 |
 | **Circuit trace** (`CircuitTrace.tsx`) | The hero | *This* Sunday. The ornament is a reading of the calendar. |
-| **Faint 72px grid** (`.hero-grid`, `.cover-grid`) | Hero, profile cover | Telemetry / technical drawing |
+| **Faint grid** (`.cover-grid`) | Profile cover | Telemetry / technical drawing. The hero's 72px `.hero-grid` was removed on 2026-11-28 for `.hero-sky` (§6.3). |
 | **Grain** (`.grain`) | Every page, fixed, 3.2% | Tooth. A surface, not a render. |
 
 Use them where they mean something. A start-light gantry that is not a wait, or
@@ -566,7 +566,7 @@ Grids use `gap-4` between cards, `gap-2`/`gap-1.5` between list rows.
 | --- | --- | --- |
 | 5px | `--radius-control` → `rounded-control` | Anything you press or type into: buttons, fields, chips, list rows, tiles, segments. |
 | 10px | `--radius-panel` → `rounded-panel` | Anything that *holds* things: `.glass-card`, the nav bar, sheets, large panels. |
-| 16px | `.float-card` | A card that floats *over* the page (the hero's two). Not a token: one consumer. |
+| 16px | `.float-card` | A card that floats *over* the page — the hero stage's four. Not a token: one consumer. |
 | 24px | `.finish-card` | The home page's finish card, the largest object on the site (18px on a phone). |
 | 9999px | `rounded-full` | A badge, a status dot — and shapes that genuinely are circles. |
 | 0 | *(nothing)* | Bars and stripes. |
@@ -725,29 +725,45 @@ not come back — one light source means one.**
 
 **It has two forms, and they never appear together.**
 
-*From `lg` up — `HeroFloat`* (2026-11-28, replacing `HeroRaceCard`). The
-circuit on a **floating glass card** (`.float-card`): a header line
-(`NEXT · ROUND 22` and a breathing red `OPEN FOR CALLS` dot), the trace, the
-race name and venue, then a stats strip along the foot — *Lights out*
-(ticking `NextRaceCountdown variant="clock"`, `2d 19:40:05`), *Corners*,
-*Round* — the way a sports tracker shows a run. The user asked for the hero
-to share the chapters' direction "with the circuit in a kind of floating
-card"; the clock is now one number among three rather than the loudest thing
-in the column.
+*From `lg` up — a centred head and `HeroStage`* (2026-11-28). Two cuts on
+the same day, and the second is the one that stands. The two-column hero
+(text left, the race card right) was found static — "trop figé et peu
+engageant" — and the first answer, the circuit on a glass card with a second
+card laid over its corner, was refused for exactly that overlap. What shipped:
 
-A second, smaller card (`.float-card--solid`, drifting 6px over 7s,
-`.float-bob`) sits over the circuit's left edge — over the drawing, never over
-text: **the model, lately**, its last four scores newest first, fading with
-age (1 → 0.24), over its season average and best. Those two numbers used to be
-the hero's scroll cue, which from `lg` up now just says *How the duel works*.
+- **The head is centred** and owns the width: a status pill (`ROUND 22` on
+  `race-deep` with a breathing dot, then *Qatar Grand Prix · lights out in*
+  and the ticking `NextRaceCountdown variant="clock"`), the headline at
+  `text-7xl` — the 60px cap existed for a 600px column that is gone — the
+  sentence, the two buttons. The left-aligned rule of §5 still holds below
+  `lg`.
+- **The stage** (`components/home/HeroStage.tsx`, 36rem tall, running off the
+  fold so the page says it continues without a cue): the circuit in the
+  middle with **a car lapping it** — `CircuitTrace lap`, an SVG
+  `animateMotion` along the lap's own path, a white dot in a red halo, nine
+  seconds a lap — and **four cards in orbit** on two hairline ellipses, each a
+  different reason to play, each read off real rows: *Your top 10* (three
+  filled slots, the fourth open), *The call it didn't make* (the bold-call
+  ticket in miniature), *The model, lately* (its last six scores as bars, the
+  newest in red, average and best — the information of the refused overlap,
+  given its own card) and the last race's field (*2 of 2 players beat the
+  model*, with a split bar).
+- **Motion, layered so nothing stops and nothing shouts:** each card enters
+  once (`.stage-in`, staggered 260–620ms), then drifts on its own period
+  (`.drift`, 7.5–9s, alternate); the whole orbit leans towards the pointer by
+  depth (`.layer`, `--mx/--my` written from a `pointermove` listener straight
+  to CSS custom properties — no re-render; mouse only); the bars grow once.
+  Each card is tilted −5° to +5°. Three nested elements, so the three
+  transforms never fight. Reduced motion: no lap, no drift, no lean, a fade.
+- **The ground is `.hero-sky`**, replacing the grid and the blurred ghost
+  circuit: a horizon of `race-deep` light rising from below the stage, a
+  cooler wash from above, and the crest of a huge ellipse drawn as one lit
+  hairline just under the circuit, so the track rests on the horizon. One
+  light, still (§6.3's rule); it moved from behind the circuit to under it.
+- The stage's cards are pictures (`aria-hidden`); the sentence under the
+  headline and the chapters carry the same facts in words.
 
-Behind both, `.hero-ghost`: the same circuit at 62vw, in race red, 18px
-blur, 20% opacity, rotated −8° and bleeding off the right edge — the motion
-blur of the reference image, drawn from the one figurative asset the site owns
-instead of a photograph (§9). Static, so it rasterises once, and `lg` only.
-
-Still drawn as content, not wallpaper, and **still not a link** — two labelled
-buttons sit a few centimetres away.
+The sheet (§7.20) rises 1.5rem over the bottom of the stage (`lg:-mt-6`).
 
 *Below `lg` — **nothing**, and that is the decision.* The trace used to run in
 from the top-right corner as `HeroTraceBleed`: oversized, cropped by the hero's
@@ -868,7 +884,7 @@ there is nothing to lose.
 
 ### 6.4 Line work
 
-`.hero-grid` (72px cells, radial mask), `.cover-grid` (34px cells, linear
+`.cover-grid` (34px cells, linear
 bottom fade), `.checker-edge` (10px squares, two rows, masked at both ends),
 `.checker-rule` (6px squares, two rows, 72% white, masked at both ends). All
 are `pointer-events: none` decoration drawn with gradients — no images.
@@ -1803,9 +1819,9 @@ and shrinks the aurora to roughly half its size at `48px` blur. Same look, a
 fraction of the cost. A new large blur or wide shadow needs a matching entry in
 that block.
 
-The home page's three (2026-11-28): `.hero-ghost` and the hero's
-`.float-card`s are `lg`-only, so a phone never paints them; `.finish-ghost`
-does reach a phone, and drops to 8px blur and 12% there.
+The home page's (2026-11-28): the hero stage's `.float-card`s are `lg`-only,
+so a phone never paints their blur; `.hero-sky` is gradients, no filter;
+`.finish-ghost` does reach a phone, and drops to 8px blur and 12% there.
 
 ---
 
@@ -2224,6 +2240,6 @@ Layout      w-[min(64rem,calc(100%-2rem))]      default container
 | `web/components/ProbabilityGrid.tsx` | The probability bands and the one reading of the matrix. |
 | `web/components/Wordmark.tsx` | The site's name, every appearance of it. |
 | `web/components/CircuitTrace.tsx` | One circuit, drawn, and the hover marker. Client, for the pointer. |
-| `web/components/home/HeroFloat.tsx` | The hero's right column from `lg`: the floating race card and the model's form card. |
+| `web/components/home/HeroStage.tsx` | The hero's picture from `lg`: the lapping circuit and the four orbiting cards. |
 | `web/components/NextRaceLine.tsx` | The hero's eyebrow, and the phone's clock. |
 | `web/lib/circuits.ts` | **Generated.** Circuit geometry — rebuild with `jobs/build_circuit_traces.py`, never edit. |

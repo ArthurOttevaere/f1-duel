@@ -73,7 +73,7 @@ export type LastRace = {
    * than an invented one. Same request-cached call, no query of its own.
    */
   official: string[];
-  /** The model's last scored Sundays, most recent first (up to four). */
+  /** The model's last scored Sundays, most recent first (up to six). */
   recent: RecentRace[];
 };
 
@@ -193,7 +193,7 @@ export const loadLastRace = cache(async (): Promise<LastRace | null> => {
       })
       .filter((r) => r.round <= race.round)
       .sort((a, b) => b.round - a.round)
-      .slice(0, 4),
+      .slice(0, 6),
     official: Array.from({ length: 10 }, (_, i) => finishers.get(i + 1) ?? "")
       .filter(Boolean),
   };

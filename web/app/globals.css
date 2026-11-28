@@ -372,17 +372,8 @@ figcaption {
   }
 }
 
-.hero-grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
-  background-size: 72px 72px;
-  -webkit-mask-image: radial-gradient(ellipse 90% 65% at 50% 30%, black 25%, transparent 78%);
-  mask-image: radial-gradient(ellipse 90% 65% at 50% 30%, black 25%, transparent 78%);
-}
+/* `.hero-grid` (the 72px telemetry grid behind the hero) was removed on
+   2026-11-28 with the hero's new ground, `.hero-sky` (DESIGN §6.3). */
 
 /* Profile cover — the banner behind the avatar. The team colour comes in as an
    inline gradient (it changes with the championship pick, so it can't live in a
@@ -978,21 +969,6 @@ figcaption {
     var(--shadow-panel);
 }
 
-/* Over a drawing rather than over text, but legible without the blur too —
-   the blur is an enhancement, the tint is the floor. */
-.float-card--solid {
-  background: rgb(18 20 28 / 0.84);
-}
-
-/* The small card drifts, slowly — 7s for 6px. Enough to read as afloat, not
-   enough to pull the eye off the headline. */
-.float-bob {
-  animation: floatBob 7s var(--ease-in-out-strong) infinite alternate;
-}
-@keyframes floatBob {
-  to { transform: translateY(-6px); }
-}
-
 /* "Open for calls": the one dot on the page that breathes. */
 .live-dot {
   animation: livePulse 2.4s ease-in-out infinite;
@@ -1002,23 +978,7 @@ figcaption {
   50% { box-shadow: 0 0 0 5px rgb(255 30 60 / 0); }
 }
 
-/* The circuit again, behind everything: huge, blurred, in the race red — the
-   motion blur behind the hero, drawn from the one figurative asset the site
-   owns instead of a stock photo (§9). Static, so it rasterises once. */
-.hero-ghost {
-  position: absolute;
-  top: 50%;
-  right: -22%;
-  width: 62vw;
-  max-width: 76rem;
-  transform: translateY(-50%) rotate(-8deg);
-  opacity: 0.2;
-  filter: blur(18px);
-  pointer-events: none;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .float-bob,
   .live-dot {
     animation: none;
   }
@@ -1061,4 +1021,99 @@ figcaption {
     filter: blur(8px);
     opacity: 0.12;
   }
+}
+
+/* ─── The hero stage (components/home/HeroStage.tsx, DESIGN §6.3) ─────────
+   Three motions, layered so that nothing stops and nothing shouts:
+   `.layer` leans towards the pointer by its own depth (custom properties set
+   from JS, no re-render), `.drift` floats each card on its own period, and
+   `.stage-in` brings each piece in once, staggered. Separate elements, so the
+   three transforms never fight over one property. */
+.hero-stage {
+  --mx: 0;
+  --my: 0;
+}
+.hero-stage .layer {
+  transform: translate3d(
+    calc(var(--mx) * var(--depth, 10) * -1.6px),
+    calc(var(--my) * var(--depth, 10) * -1.2px),
+    0
+  );
+  transition: transform 700ms var(--ease-out-strong);
+}
+.hero-stage .stage-in {
+  opacity: 0;
+  transform: translateY(26px) scale(0.96);
+  animation: stageIn 900ms var(--ease-out-strong) forwards;
+  animation-delay: var(--in, 0ms);
+}
+@keyframes stageIn {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hero-stage .drift {
+  animation: drift var(--period, 8s) var(--ease-in-out-strong) infinite alternate;
+}
+@keyframes drift {
+  from { transform: translateY(5px); }
+  to { transform: translateY(-7px); }
+}
+.hero-stage .bar-grow {
+  transform-origin: bottom;
+  animation: barGrow 700ms var(--ease-out-strong) both;
+  animation-delay: calc(900ms + var(--bi, 0) * 80ms);
+}
+@keyframes barGrow {
+  from { transform: scaleY(0); }
+}
+
+/* The hero's new ground: a horizon of race-red light rising from below the
+   stage, a cooler wash from the top, and nothing else — the grid and the
+   blurred ghost circuit are gone from the hero. The horizon is the one light;
+   the circuit sits in it. */
+.hero-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 100%, rgb(200 16 46 / 0.32), rgb(200 16 46 / 0.08) 55%, transparent 75%),
+    radial-gradient(ellipse 60% 45% at 50% -5%, rgb(150 165 255 / 0.07), transparent 70%);
+}
+/* The horizon line itself: a thin arc of light where the glow is brightest. */
+.hero-sky::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  /* Its crest sits just under the circuit, so the track rests on the
+     horizon instead of being cut by it. */
+  bottom: -74vw;
+  width: 150vw;
+  height: 80vw;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border-top: 1px solid rgb(255 90 110 / 0.35);
+  box-shadow: 0 -30px 80px -20px rgb(255 30 60 / 0.25);
+}
+@media (max-width: 1023px) {
+  /* On a phone and tablet the horizon sits lower and narrower, behind the
+     buttons rather than behind a stage that is not there. */
+  .hero-sky {
+    background:
+      radial-gradient(ellipse 120% 45% at 50% 105%, rgb(200 16 46 / 0.3), transparent 70%),
+      radial-gradient(ellipse 90% 40% at 50% -5%, rgb(150 165 255 / 0.06), transparent 70%);
+  }
+  .hero-sky::after {
+    bottom: -150vw;
+    width: 260vw;
+    height: 170vw;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-stage .layer { transition: none; }
+  .hero-stage .stage-in { animation: fade 300ms ease forwards; transform: none; }
+  .hero-stage .drift,
+  .hero-stage .bar-grow { animation: none; }
 }

@@ -1604,17 +1604,18 @@ lets `/join/<code>` survive a sign-up: you land back on the invite, not on
 
 ### 9.4 Page-by-page behaviour
 
-**`/`** — the hero is a two-column composition from `lg` up, and the next Grand
-Prix appears in exactly one of two places depending on width. `lib/nextRace.ts`
+**`/`** — the hero is a centred head over a stage from `lg` up (2026-11-28),
+and the next Grand Prix appears in exactly one of two places depending on
+width. `lib/nextRace.ts`
 is the single request-cached read both of them share, so they cannot disagree
 about which race is next.
 
-- **`lg` and up:** `HeroFloat` (components/home) fills the right column — the
-  circuit on a floating glass card with a *Lights out / Corners / Round* stats
-  strip, and a smaller card with the model's last four scores, average and
-  best (`lastRace.recent`, `lastRace.form`), over a huge blurred copy of the
-  circuit (`.hero-ghost`). It replaced `HeroRaceCard` on 2026-11-28. The eyebrow above the headline is hidden here, so
-  the headline opens the page.
+- **`lg` and up:** a status pill (round, race, ticking clock) over a centred
+  headline and buttons, then `HeroStage` (components/home): the circuit with a
+  car lapping it (`CircuitTrace lap`, SVG `animateMotion`) and four orbiting
+  cards fed by `lastRace` (`official`, `recent`, `form`, `field`) and
+  `boldestCall()`. A card whose data is missing is simply not drawn. The
+  ground is `.hero-sky`; `.hero-grid` is gone. `NextRaceLine` is hidden here.
 - **Below `lg`:** no circuit at all. It used to run in from the top-right
   corner (`HeroTraceBleed`, deleted 2026-08-27) where it landed behind the
   first line anyone reads, on a screen that was already carrying five blocks of
@@ -2393,8 +2394,8 @@ Shared classes: `.glass-card` (the card surface), `.glass-chip` (blurred pill),
 `.hero-outline` (the hero's second line, stroked and unfilled — one use),
 `.page-glow` (the single red source on `/login` and `/welcome`),
 `.pressable` (everything clickable answers a press with `scale(.97)`),
-`.hero-grid` (hero background — the aurora that sat beside it is gone, see
-below), `.cover-grid` (the same trame over
+`.hero-sky` (the hero's ground since 2026-11-28 — the horizon light; the
+72px `.hero-grid` it replaced and the aurora before that are gone), `.cover-grid` (the same trame over
 the profile cover, masked to fade out at the bottom), `.checker-edge`
 (checkered footer separator — the end of the *site*), `.checker-rule` (the
 quieter cut of the same flag, inside the last-race card's top edge — the end of
