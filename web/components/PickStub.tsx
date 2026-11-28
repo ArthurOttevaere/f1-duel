@@ -1,4 +1,5 @@
 import { DriverAvatar } from "@/components/DriverChip";
+import { dateParts, fmtDate } from "@/lib/dates";
 import TeamWordmark from "@/components/TeamWordmark";
 import { formatPoints, shortName } from "@/lib/format";
 import { TIER_SHORT, type Tier } from "@/lib/champions";
@@ -7,11 +8,7 @@ import type { Driver } from "@/lib/types";
 
 /** "14 Mar 2026" — the day a call was locked, at the resolution a stub prints. */
 function lockedOn(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  return fmtDate(dateParts(iso));
 }
 
 function Row({

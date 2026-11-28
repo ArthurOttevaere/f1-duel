@@ -5,7 +5,7 @@
 > breaks. If you can only read one document, read this one.
 
 **Status:** live in production.
-**Last reviewed:** 2026-11-28 (`feat/site-da` — the home page's direction carried to every page: `PageHead`, the sheet, the caption; `docs/DESIGN.md` §7.21).
+**Last reviewed:** 2026-11-28 (`feat/home-chapters`, `feat/site-da`, `fix/hydration-418` — the new direction on every page (`docs/DESIGN.md` §7.20, §7.21) and dates spelled by `lib/dates.ts`, ending React #418 on `/game` and `/f1`).
 **Maintenance rule:** this file must be updated in the same change that alters
 behaviour it describes — schema, scoring, jobs, routes, env vars, deployment,
 workflows. See [§14 Keeping this document true](#14-keeping-this-document-true).
@@ -2938,6 +2938,17 @@ index; that file is the manual.
 | Remove a player | `python jobs/admin.py delete-player <username>` — cascades to everything they own, no undo |
 
 ### 12.2 Troubleshooting — symptom → cause → fix
+
+**React #418 ("hydration failed … server rendered text didn't match") on a
+page that shows a date or a time.** The text was built by `Intl` or
+`toLocale*String`, and Node (server) and Safari (browser) carry different
+CLDR data, so the same instant in the same zone is spelled differently —
+`Sun 29 Nov 16:00` against `Sun 29 Nov at 16:00`, `Sept` against `Sep`. It hit
+`/game` and `/f1` for every Safari reader until 2026-11-28. → Format with
+`lib/dates.ts` (`dateParts` + the `fmt*` helpers), which takes only numbers
+from `Intl` and spells the words itself. A time zone difference is *not* the
+cause: client components already render UTC, invisibly, until they hydrate
+(`components/f1/SessionTime.tsx`).
 
 **Every invite link says "this invite has expired", or the delete-account
 button reports that deletion isn't enabled.**

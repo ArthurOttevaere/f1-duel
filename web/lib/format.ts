@@ -1,10 +1,9 @@
+import { dateParts, fmtDay } from "@/lib/dates";
+
+/** "Sun 29 Nov" — spelled by `lib/dates`, so server and browser agree. */
 export function formatRaceDate(iso: string | null): string {
   if (!iso) return "TBC";
-  return new Date(iso).toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
+  return fmtDay(dateParts(iso));
 }
 
 export function formatPoints(n: number): string {

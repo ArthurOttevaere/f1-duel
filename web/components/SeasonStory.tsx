@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { dateParts, fmtDayMonthLong } from "@/lib/dates";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Arrow from "@/components/Arrow";
 import ProfileAvatar from "@/components/ProfileAvatar";
@@ -96,11 +97,7 @@ function Note({ children }: { children: React.ReactNode }) {
 }
 
 const dayMonth = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    timeZone: "UTC",
-  });
+  fmtDayMonthLong(dateParts(iso, "UTC"));
 
 const percent = (p: number) =>
   p < 0.01 ? "under 1%" : `${Math.round(p * 100)}%`;

@@ -1,3 +1,4 @@
+import { dateParts, fmtMonthYear } from "@/lib/dates";
 import { seasonState } from "@/lib/recap";
 import { notFound } from "next/navigation";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -33,10 +34,7 @@ export async function generateMetadata({
 
 /** "March 2026" — the join date, at the resolution anyone actually cares about. */
 function joinedOn(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-GB", {
-    month: "long",
-    year: "numeric",
-  });
+  return fmtMonthYear(dateParts(iso));
 }
 
 export default async function ProfilePage({

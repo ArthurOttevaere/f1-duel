@@ -1,3 +1,4 @@
+import { dateParts, fmtDate } from "@/lib/dates";
 import Link from "next/link";
 import PageHead from "@/components/PageHead";
 import { createClient, getUser } from "@/lib/supabase/server";
@@ -65,7 +66,7 @@ export default async function PicksPage() {
             <span className="text-ink-mute">·</span> {existing.champion_team}
           </p>
           <p className="mt-3 text-xs text-ink-mute">
-            Locked {new Date(existing.locked_at).toLocaleDateString("en-GB")} —
+            Locked {fmtDate(dateParts(existing.locked_at))} —
             settled after the final race.
           </p>
         </div>
