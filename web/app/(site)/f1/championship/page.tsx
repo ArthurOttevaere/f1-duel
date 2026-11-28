@@ -67,7 +67,7 @@ export default async function ChampionshipPage() {
 
       <div className="mt-16 grid gap-x-12 gap-y-16 border-t border-line pt-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section>
-          <h2 className="mb-4 font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+          <h2 className="mb-4 caption-h2">
             Drivers
           </h2>
           <DriversTable
@@ -80,7 +80,7 @@ export default async function ChampionshipPage() {
           />
         </section>
         <section>
-          <h2 className="mb-4 font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+          <h2 className="mb-4 caption-h2">
             Constructors
           </h2>
           <ConstructorsTable rows={standings.constructors} />

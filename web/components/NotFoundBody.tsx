@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PageCaption } from "@/components/PageHead";
 
 /**
  * The body of both 404s, written once.
@@ -20,18 +21,16 @@ import Link from "next/link";
 export default function NotFoundBody() {
   return (
     <main className="mx-auto flex w-[min(64rem,calc(100%-2rem))] flex-1 flex-col justify-center py-28">
-      <p className="font-mono text-xs tracking-[0.2em] text-race uppercase">
-        Error 404
-      </p>
-      <h1 className="display mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
+      <PageCaption kicker="Error 404" meta="Off the racing line" align="start" className="rise-in" />
+      <h1 className="display rise-in rise-in-2 mt-5 text-4xl font-extrabold tracking-tight sm:text-6xl">
         You&apos;ve run wide.
       </h1>
-      <p className="mt-4 max-w-md leading-relaxed text-ink-dim">
+      <p className="rise-in rise-in-3 mt-4 max-w-md leading-relaxed text-ink-dim">
         There&apos;s nothing at this address. It may have moved, or the link may
         have lost a character on its way to you.
       </p>
 
-      <div className="mt-10 flex flex-wrap gap-3">
+      <div className="rise-in rise-in-4 mt-10 flex flex-wrap gap-3">
         <Link
           href="/game"
           className="pressable btn-race px-6 py-3 text-sm font-semibold"

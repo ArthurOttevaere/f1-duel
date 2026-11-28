@@ -66,7 +66,7 @@ export default function SeasonRaces({
     // its own, and two hairlines a couple of centimetres apart read as a
     // mistake rather than as a break.
     <section className="mt-6 border-t border-line pt-10">
-      <h2 className="font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+      <h2 className="caption-h2">
         Race by race
       </h2>
       <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-mute">

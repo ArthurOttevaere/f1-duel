@@ -49,7 +49,7 @@ export default function SeasonPicksForm({
   return (
     <div className="mt-8 flex flex-col gap-8">
       <section>
-        <h2 className="mb-3 font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+        <h2 className="mb-3 caption-h2">
           Drivers&apos; champion
         </h2>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-4">
@@ -74,7 +74,7 @@ export default function SeasonPicksForm({
       </section>
 
       <section>
-        <h2 className="mb-3 font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+        <h2 className="mb-3 caption-h2">
           Constructors&apos; champion
         </h2>
         <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">

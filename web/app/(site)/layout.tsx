@@ -15,7 +15,7 @@ export default function SiteLayout({
       <SiteNav />
       {/* The skip link's target (app/layout.tsx). Every page of the group
           renders its own <main> inside this. */}
-      <div id="content" className="flex flex-1 flex-col">
+      <div id="content" className="flex flex-1 flex-col overflow-x-clip">
         {children}
       </div>
       <SiteFooter />

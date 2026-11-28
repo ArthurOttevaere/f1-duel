@@ -5,7 +5,7 @@
 > breaks. If you can only read one document, read this one.
 
 **Status:** live in production.
-**Last reviewed:** 2026-11-28 (`feat/home-chapters` — the home page below the hero rebuilt into chapters with live mocks; `docs/DESIGN.md` §7.20, §8.3).
+**Last reviewed:** 2026-11-28 (`feat/site-da` — the home page's direction carried to every page: `PageHead`, the sheet, the caption; `docs/DESIGN.md` §7.21).
 **Maintenance rule:** this file must be updated in the same change that alters
 behaviour it describes — schema, scoring, jobs, routes, env vars, deployment,
 workflows. See [§14 Keeping this document true](#14-keeping-this-document-true).
@@ -1601,6 +1601,18 @@ way `safePath()` does) and passes it to password sign-in, `signUp`'s
 `emailRedirectTo`, the magic link and the Google `redirectTo`. This is what
 lets `/join/<code>` survive a sign-up: you land back on the invite, not on
 `/game` having forgotten why you came.
+
+### 9.3.1 Every page's head (2026-11-28)
+
+Every page but the home opens with `components/PageHead.tsx` (caption, `h1`,
+lede, actions over `.page-sky`) and puts its body on the sheet — `.sheet`, or
+`.sheet-bleed` where a layout (`game/layout.tsx`, `f1/layout.tsx`) holds the
+width. `game/layout.tsx` no longer pads the top: each game page's `PageHead`
+does (`pt-28`), and the season-over branch of `/game` wraps itself in `pt-28`.
+`#content` in the `(site)` layout is `overflow-x-clip`, because the sky and
+the bleed sheet are `100vw` wide. Explaining pages reveal their sections and
+end on `FinishCard`; working pages do neither. Details and the per-page list:
+`DESIGN.md` §7.21.
 
 ### 9.4 Page-by-page behaviour
 

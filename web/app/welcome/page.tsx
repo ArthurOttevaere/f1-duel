@@ -1,3 +1,4 @@
+import { PageCaption } from "@/components/PageHead";
 import Link from "next/link";
 import Wordmark from "@/components/Wordmark";
 import { redirect } from "next/navigation";
@@ -79,13 +80,11 @@ export default async function WelcomePage({
       </Link>
 
       <div
-        className={`glass-card w-full p-6 sm:p-8 ${
+        className={`stage stage--top-left rise-in w-full p-6! sm:p-8! ${
           needsName || needsDetails ? "max-w-sm" : "max-w-2xl"
         }`}
       >
-        <p className="font-mono text-xs tracking-[0.2em] text-race uppercase">
-          {eyebrow}
-        </p>
+        <PageCaption kicker={eyebrow} align="start" />
 
         {needsName ? (
           <>

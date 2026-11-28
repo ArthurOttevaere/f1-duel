@@ -9,6 +9,7 @@ import type { Driver, LeaderboardRow, ModelEntry, Race, Score } from "@/lib/type
 import Countdown from "@/components/Countdown";
 import PredictionEditor from "@/components/PredictionEditor";
 import SeasonOver from "@/components/SeasonOver";
+import PageHead from "@/components/PageHead";
 import { modelEntries, modelSeason } from "@/lib/model";
 import { seasonState } from "@/lib/recap";
 import { fieldLine, fieldSummary, type FieldSummary } from "@/lib/duels";
@@ -86,6 +87,7 @@ export default async function GamePage() {
     const next = (upcoming?.[0] as Pick<Race, "name" | "race_at" | "season"> | undefined) ?? null;
 
     return (
+      <div className="pt-28">
       <SeasonOver
         season={CURRENT_SEASON}
         racesScored={racesScored}
@@ -109,6 +111,7 @@ export default async function GamePage() {
             : null
         }
       />
+      </div>
     );
   }
 
@@ -233,7 +236,50 @@ export default async function GamePage() {
       : null;
 
   return (
-    <div className="flex flex-col gap-6">
+    <>
+      {/* The page head (DESIGN §7.21), aligned to the start: this is a page
+          you work in. The race header used to be a glass card at the top of
+          the column; the head is the race now, and the clock and the model's
+          status are its actions. */}
+      <PageHead
+        contained
+        align="start"
+        kicker="This weekend"
+        meta={`Round ${race.round}${race.country ? ` · ${race.country}` : ""}`}
+        title={race.name}
+        lede={
+          <>
+            {race.circuit} ·{" "}
+            {race.race_at ? <LocalWhen iso={race.race_at} show="dayTime" /> : "TBC"}
+          </>
+        }
+      >
+        <div className="flex w-full flex-wrap items-end justify-between gap-x-8 gap-y-4">
+          {race.race_at && (
+            <Countdown to={race.race_at} label="Predictions lock in" />
+          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <p
+              className={`glass-chip rounded-control px-3 py-1.5 text-xs ${
+                entry ? "text-ink-dim" : "text-ink-mute"
+              }`}
+            >
+              {entry
+                ? `Model entry is in ${entry.pre_quali ? "(pre-quali)" : "(post-quali)"}`
+                : "Model enters after qualifying"}
+            </p>
+            <Link
+              href={`/f1/${race.round}`}
+              className="group inline-flex items-center gap-2 text-xs font-semibold text-ink-dim transition-colors hover:text-ink"
+            >
+              <span className="group-hover:underline">Every session, in your time</span>
+              <Arrow />
+            </Link>
+          </div>
+        </div>
+      </PageHead>
+
+    <div className="sheet-bleed flex flex-col gap-6 pt-10 sm:pt-12">
       {needsPicks && (
         <Link
           href="/game/picks"
@@ -249,51 +295,6 @@ export default async function GamePage() {
           </span>
         </Link>
       )}
-      {/* ── Race header ── */}
-      <section className="glass-card flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="font-mono text-xs tracking-[0.2em] text-race uppercase">
-            Round {race.round} · {race.country}
-          </p>
-          <h1 className="display mt-1 text-2xl font-extrabold tracking-tight">
-            {race.name}
-          </h1>
-          {/* The start in the reader's zone: printed on the server it was
-              UTC, an hour or more off for most of the players. The link is
-              the way out to the weekend's full timetable — the real
-              season's section, which carries nothing of the game. */}
-          <p className="mt-1 text-sm text-ink-dim">
-            {race.circuit} ·{" "}
-            {race.race_at ? (
-              <LocalWhen iso={race.race_at} show="dayTime" />
-            ) : (
-              "TBC"
-            )}
-          </p>
-          <Link
-            href={`/f1/${race.round}`}
-            className="group mt-2 inline-flex items-center gap-2 text-xs font-semibold text-ink-dim transition-colors hover:text-ink"
-          >
-            <span className="group-hover:underline">Every session, in your time</span>
-            <Arrow />
-          </Link>
-        </div>
-        <div className="flex flex-col items-start gap-2 sm:items-end">
-          {race.race_at && (
-            <Countdown to={race.race_at} label="Predictions lock in" />
-          )}
-          <p
-            className={`glass-chip rounded-control px-3 py-1 text-xs ${
-              entry ? "text-ink-dim" : "text-ink-mute"
-            }`}
-          >
-            {entry
-              ? `Model entry is in ${entry.pre_quali ? "(pre-quali)" : "(post-quali)"}`
-              : "Model enters after qualifying"}
-          </p>
-        </div>
-      </section>
-
       {/* ── Last duel ──
           One line of grey used to sit here — "Last duel · Italian Grand Prix
           — See the breakdown" — the same weight as a footnote, for the one
@@ -407,5 +408,6 @@ export default async function GamePage() {
         </Link>
       </p>
     </div>
+    </>
   );
 }

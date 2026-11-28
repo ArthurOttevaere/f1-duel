@@ -6,6 +6,8 @@ import {
   CURRENT_SEASON,
   REPO_URL,
 } from "@/lib/constants";
+import PageHead, { SectionHead } from "@/components/PageHead";
+import Reveal from "@/components/home/Reveal";
 
 export const metadata = {
   title: "Contact & FAQ",
@@ -40,65 +42,49 @@ function Faq({ q, children }: { q: string; children: React.ReactNode }) {
 
 export default function ContactPage() {
   return (
-    <main className="mx-auto w-[min(48rem,calc(100%-2rem))] flex-1 pt-28 pb-8">
-      <p className="font-mono text-xs tracking-[0.2em] text-race uppercase">
-        Contact
-      </p>
-      <h1 className="display mt-3 text-4xl font-extrabold tracking-tight">
-        Found a bug? Got an idea?
-      </h1>
-      <p className="mt-4 text-lg leading-relaxed text-ink-dim">
-        F1 Duel is built and run by one person, in the open. Bug reports and
-        suggestions are genuinely welcome — most of what the site does started
-        as someone saying it was annoying.
-      </p>
-
-      {/* ── How to reach the project ── */}
-      {/* One card when there is no mailbox to publish: a second card whose
-          only message is "there is no second route" is worse than no card. */}
-      <section
-        className={`mt-10 grid gap-3 ${CONTACT_EMAIL ? "sm:grid-cols-2" : ""}`}
+    <main className="flex-1">
+      {/* The page head (DESIGN §7.21). The two routes are its actions now —
+          they used to be two cards under the title, each a sentence long,
+          which is a button's job done by a panel. */}
+      <PageHead
+        kicker="Contact"
+        meta="One person · in the open"
+        title="Found a bug? Got an idea?"
+        lede="F1 Duel is built and run by one person, in the open. Bug reports and suggestions are genuinely welcome — most of what the site does started as someone saying it was annoying."
+        width="56rem"
       >
         <a
           href={`${REPO_URL}/issues/new`}
           target="_blank"
           rel="noreferrer"
-          className="pressable glass-card flex flex-col gap-1 p-5 transition-colors hover:border-line-hi"
+          className="pressable btn-race px-7 py-3.5 text-sm font-semibold"
         >
-          <span className="text-sm font-semibold">Open an issue ↗</span>
-          <span className="text-xs leading-relaxed text-ink-mute">
-            Best for bugs. Public, tracked, and you can see it get fixed. Needs
-            a GitHub account.
-          </span>
+          Open an issue ↗
         </a>
-
-        {CONTACT_EMAIL ? (
+        {CONTACT_EMAIL && (
           <a
             href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("F1 Duel — feedback")}`}
-            className="pressable glass-card flex flex-col gap-1 p-5 transition-colors hover:border-line-hi"
+            className="pressable glass-chip rounded-control px-7 py-3.5 text-sm font-semibold text-ink transition-colors hover:border-line-hi"
           >
-            <span className="text-sm font-semibold">Send an email</span>
-            <span className="text-xs leading-relaxed break-all text-ink-mute">
-              {CONTACT_EMAIL}
-            </span>
+            Send an email
           </a>
-        ) : null}
-      </section>
+        )}
+        <p className="w-full max-w-xl text-xs leading-relaxed text-ink-mute">
+          Issues need a GitHub account, and you can watch them get fixed. A
+          useful report says what you did, what you expected and what happened
+          — plus the race and your device if it looked wrong. Screenshots help
+          more than anything.
+        </p>
+      </PageHead>
 
-      <p className="mt-4 text-xs leading-relaxed text-ink-mute">
-        A useful bug report says what you did, what you expected, and what
-        happened instead — plus the race and your device if it looked wrong on
-        screen. Screenshots help more than anything.
-      </p>
-
+      <div className="sheet">
+        <div className="mx-auto flex w-[min(56rem,calc(100%-2rem))] flex-col gap-24 pt-16 pb-16 sm:pt-20">
       {/* ── FAQ ── */}
-      <section className="mt-14">
-        <h2 className="display text-2xl font-extrabold tracking-tight">
-          Questions people actually ask
-        </h2>
+      <Reveal as="section">
+        <SectionHead kicker="FAQ" title="Questions people actually ask" />
         {/* No card: nine questions on hairlines are a list, and a surface
             around a list carries nothing (M-3). */}
-        <div className="mt-6 border-b border-line">
+        <div className="mt-8 border-b border-line">
           <Faq q="Is this an official Formula 1 product?">
             <p>
               No. It&apos;s an unofficial fan project with no connection to
@@ -113,7 +99,7 @@ export default function ContactPage() {
               one place off, two for anywhere else in the top 10 — each
               multiplied by how unlikely the model thought that call was, up to
               ×3. Bonuses on top for the podium, a perfect ten, Driver of the
-              Day, the safety-car bet and for beating the model.
+              Day and the safety-car bet. There is no bonus for beating the model — the standings already count that.
             </p>
             <p>
               The whole formula, with the numbers, is on the{" "}
@@ -208,12 +194,12 @@ export default function ContactPage() {
             </p>
           </Faq>
         </div>
-      </section>
+      </Reveal>
 
       {/* ── Credits ── */}
-      <section className="mt-14">
-        <h2 className="display text-2xl font-extrabold tracking-tight">Credits</h2>
-        <div className="mt-4 space-y-3 text-sm leading-relaxed text-ink-dim">
+      <Reveal as="section">
+        <SectionHead kicker="Credits" title="Who made this, and with what" />
+        <div className="mt-6 space-y-3 text-sm leading-relaxed text-ink-dim">
           <p>
             Built, designed and maintained by{" "}
             <a
@@ -308,7 +294,9 @@ export default function ContactPage() {
             and without endorsement. Season {CURRENT_SEASON}.
           </p>
         </div>
-      </section>
+      </Reveal>
+        </div>
+      </div>
     </main>
   );
 }

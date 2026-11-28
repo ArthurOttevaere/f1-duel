@@ -1,6 +1,10 @@
-import Link from "next/link";
 import RulesIndex from "@/components/RulesIndex";
 import RarityScale from "@/components/RarityScale";
+import PageHead from "@/components/PageHead";
+import Reveal from "@/components/home/Reveal";
+import FinishCard from "@/components/home/FinishCard";
+import { circuitTrace } from "@/lib/circuits";
+import { nextRace } from "@/lib/nextRace";
 
 export const metadata = {
   title: "Rules",
@@ -28,33 +32,37 @@ const SECTIONS = [
   { id: "standings", label: "Standings & leagues" },
 ];
 
-export default function RulesPage() {
+export default async function RulesPage() {
+  const race = await nextRace();
+  const trace = circuitTrace(race?.circuit);
   return (
-    <main className="mx-auto w-[min(64rem,calc(100%-2rem))] flex-1 pt-28 pb-8">
-      <p className="font-mono text-xs tracking-[0.2em] text-race uppercase">
-          The manual
-        </p>
-        <h1 className="display mt-3 text-4xl font-extrabold tracking-tight sm:text-5xl">
-          How F1 Duel works
-        </h1>
-        {/* R-3: this line used to end "Everything you need to know is below",
-            which tells the reader something the scrollbar already has. What
-            somebody wants before a long page is the price and the payoff —
-            how long it takes, and the one section that decides the game. */}
-        <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-dim">
-          Eight sections, about ten minutes. Two of them are the game: what a
-          call is worth, and the multiplier in{" "}
-          <a href="#rarity" className="text-ink underline-offset-4 hover:underline">
-            03
-          </a>{" "}
-          that decides most weekends.
-        </p>
+    <main className="flex-1">
+      {/* The page head (DESIGN §7.21). R-3 kept: before a long page, what
+          somebody wants is the price and the payoff — how long it takes, and
+          the one section that decides the game. */}
+      <PageHead
+        kicker="The manual"
+        meta="8 sections · about 10 minutes"
+        title="How F1 Duel works"
+        lede={
+          <>
+            Two of the eight sections are the game: what a call is worth, and
+            the multiplier in{" "}
+            <a href="#rarity" className="text-ink underline-offset-4 hover:underline">
+              03
+            </a>{" "}
+            that decides most weekends.
+          </>
+        }
+      />
 
+      <div className="sheet">
+        <div className="mx-auto w-[min(64rem,calc(100%-2rem))] pt-16 pb-16 sm:pt-20">
         {/* R-1: the index was eight capsules wrapping under the title — a heap
             that says neither how long the page is nor where you are in it. It
             is the page's spine now: a numbered list, sticky beside the reading
             column from `lg` up. See RulesIndex. */}
-        <div className="mt-12 grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16">
+        <div className="grid gap-10 lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-16">
           <RulesIndex
             sections={SECTIONS}
             className="lg:sticky lg:top-28 lg:self-start"
@@ -142,7 +150,9 @@ export default function RulesPage() {
                   one page away. These are the bands of the matrix on /model
                   (lib/bands.ts), so the rule and the chart are now literally the
                   same object. See RarityScale. */}
-              <RarityScale className="mt-6" />
+              <div className="stage stage--top-left mt-6">
+                <RarityScale />
+              </div>
             </section>
 
             {/* Bonuses */}
@@ -290,15 +300,12 @@ export default function RulesPage() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col items-start gap-4 border-t border-line pt-10 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm text-ink-dim">Ready? Your first duel is waiting.</p>
-          <Link
-            href="/game"
-            className="pressable btn-race px-8 py-3.5 text-base font-semibold"
-          >
-            Play F1 Duel
-          </Link>
+        {/* The finish — the same card that ends the home page. */}
+        <Reveal className="mt-24">
+          <FinishCard race={race} trace={trace} />
+        </Reveal>
         </div>
+      </div>
     </main>
   );
 }

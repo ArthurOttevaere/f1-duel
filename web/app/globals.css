@@ -282,6 +282,36 @@ figcaption {
 .btn-race:hover {
   background: var(--color-race);
 }
+/* Every primary button gets the reveal's light: a band that crosses the paint
+   once on hover (DESIGN §7.2). `isolation` keeps the band inside the button. */
+.btn-race {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-race::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.22) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.btn-race:hover::after {
+  transform: translateX(120%);
+  transition: transform 750ms var(--ease-out-strong);
+}
+.btn-race:disabled::after,
+.btn-race[aria-disabled="true"]::after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn-race:hover::after {
+    transition: none;
+    transform: translateX(-120%);
+  }
+}
 /* A disabled button is already dimmed by `disabled:opacity-*` at the call
    site; without this it would still light up under the cursor. */
 .btn-race:disabled,
@@ -778,12 +808,13 @@ figcaption {
 
 /* ─── The home page's chapters (components/home/*, DESIGN §7.20) ─────────── */
 
-/* The sheet. Everything under the hero sits on one surface a step lighter
+/* The sheet — the home page's since November, every page's since the new
+   direction reached them (§7.21). Everything under a page's head sits on one surface a step lighter
    than the ground, with its top corners rounded — it reads as a page laid
    over the hero rather than as the hero continuing. One surface for the whole
    rest of the page, ended by the footer: not a band (§1.4), which is a strip
    of colour that starts and stops between sections. */
-.home-sheet {
+.sheet {
   position: relative;
   /* It dissolves back into the ground over its last 28rem, so it ends under
      the closing block instead of meeting the footer in a hard edge — a sheet
@@ -800,7 +831,7 @@ figcaption {
     0 -24px 60px rgb(3 5 16 / 0.55);
 }
 @media (max-width: 639px) {
-  .home-sheet {
+  .sheet {
     border-radius: 1.25rem 1.25rem 0 0;
   }
 }
@@ -1074,24 +1105,6 @@ figcaption {
 .cta-split:hover .cta-split-cell {
   background: rgb(0 0 0 / 0.08);
 }
-.cta-split::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.26) 50%, transparent 65%);
-  transform: translateX(-120%);
-}
-.cta-split:hover::after {
-  transform: translateX(120%);
-  transition: transform 750ms var(--ease-out-strong);
-}
-@media (prefers-reduced-motion: reduce) {
-  .cta-split:hover::after {
-    transition: none;
-    transform: translateX(-120%);
-  }
-}
 
 /* ─── The car reveal (components/home/HeroReveal.tsx, DESIGN §6.3) ─────────
    A launch stage in four layers: a wall of red light in concentric arcs, a
@@ -1212,4 +1225,75 @@ figcaption {
   .car-pin-line,
   .car-pin-text { animation: none; }
   .car-sweep { display: none; }
+}
+
+/* ─── The page head's ground (components/PageHead.tsx, DESIGN §7.21) ──────
+   The hero's cool wash from above, full-bleed behind every page head, and a
+   breath of race red low on one side so the head is lit rather than flat.
+   Gradients only — nothing to paint on a phone. `#content` clips the
+   overflow sideways (`overflow-x: clip`, which does not make a scroll
+   container, so nothing sticky breaks). */
+.page-sky {
+  position: absolute;
+  top: 0;
+  bottom: -6rem;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 70% at 50% -10%, rgb(150 165 255 / 0.08), transparent 70%),
+    radial-gradient(ellipse 40% 55% at 85% 20%, rgb(200 16 46 / 0.1), transparent 70%);
+}
+
+/* The sheet, for a page whose body is held in a narrow container by its
+   layout (the game, the F1 season): the surface is drawn full-bleed behind
+   the content by a pseudo-element, so the layout keeps its width and the page
+   still reads as a sheet laid over its head (DESIGN §7.21). */
+.sheet-bleed {
+  position: relative;
+  isolation: isolate;
+}
+.sheet-bleed::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  bottom: -2rem;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: linear-gradient(to bottom, #0d0f15 0, #0d0f15 calc(100% - 20rem), var(--color-bg) 100%);
+  border-radius: 2rem 2rem 0 0;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 -24px 60px rgb(3 5 16 / 0.55);
+}
+@media (max-width: 639px) {
+  .sheet-bleed::before {
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+}
+
+/* The block label inside a page — "The field", "The season", "Latest" — with
+   the timing caption's red tick in front (DESIGN §7.21, §4.4). It was a bare
+   mono line in ink-dim; the tick is what ties it to the page head above it.
+   Block, not flex: several labels carry `{expressions}` and spans, and a flex
+   row would space every fragment apart. */
+.caption-h2 {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  line-height: 1rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-ink-dim);
+}
+.caption-h2::before {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 0.75rem;
+  margin-right: 0.75rem;
+  vertical-align: -0.1rem;
+  background: var(--color-race);
 }

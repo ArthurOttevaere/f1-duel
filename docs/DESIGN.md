@@ -482,6 +482,13 @@ to full `text-ink` so the number is the emphasis rather than a colour change.
 It replaced a `.glass-chip` strip: a container drawn around information the
 type could carry on its own. **A box is not an eyebrow.**
 
+**Since 2026-11-28 the eyebrow has a successor: the caption** (§7.21). A page
+opens with a line off a timing screen — a 2px red tick, the kicker in mono,
+an optional fact after a dot, hairlines fading out — instead of a red mono
+word. Block labels inside a page take the tick too (`.caption-h2`, a CSS
+`::before`, so no markup changed). The red mono eyebrow survives *inside*
+panels — `The bar`, `The duel` — where it labels a card, not a page.
+
 ### 4.5 Emphasis
 
 `<strong className="text-ink">` — a lift from dim to full ink, not a colour
@@ -1043,6 +1050,11 @@ heading and a red button, sitting there from the moment the page loads. It is a
 band (§1.4), it out-shouts everything around it including the routine control
 next to it, and a box that is loud before anything has happened is a box people
 stop reading — which is the opposite of what a destructive control wants.
+
+**Every primary button sweeps** (2026-11-28): `.btn-race::after` is a band of
+light that crosses the paint once on hover (750ms, behind the label through
+`isolation: isolate`, off for disabled buttons and under reduced motion) — the
+reveal's light, on every red button on the site.
 
 **The hero's primary is split** (`.cta-split`, 2026-11-28): `.btn-race`
 cut into the label and a 3.5rem arrow cell (`rgb(0 0 0 / .18)`, a white
@@ -1657,6 +1669,58 @@ which now also carries each row's driver id for the photos), `PickBoardShot`,
 `.shot-fade-*` masks. The numbered steps were §5.5's example; §5.5 still
 stands for `/model`.
 
+### 7.21 The page head, and the sheet everywhere
+
+`components/PageHead.tsx` (2026-11-28) — the home page's direction carried to
+every other page. Asked for by the user once the home page was settled:
+"fluide, moderne, … intuitif, pas trop chargé, clair et beau".
+
+**`PageHead`** opens every page but the home: `PageCaption` (the timing line,
+§4.4), a display `h1`, a lede, actions. Over **`.page-sky`** — the hero's cool
+wash from above plus a breath of `race-deep` top-right, full-bleed, gradients
+only. The head comes in with `.rise-in` (§8.3). Two alignments, and the split
+is the point:
+
+| `center` — pages that explain | `start` — pages you work in |
+| --- | --- |
+| `/model`, `/rules`, `/contact`, `/privacy`, an invite | `/game`, `/game/picks`, `/game/standings`, `/game/races/[round]`, the 404 |
+| `text-[2.25rem] sm:text-6xl`, centred lede and actions | `text-3xl sm:text-5xl`, the title where the eye starts reading the table under it |
+
+`contained` makes the head take its parent's width inside a layout that
+already holds the page (the game) — without it the head sat 1rem in from the
+body. On a phone the caption drops its fact and keeps the kicker on one line.
+
+**The sheet** (`.sheet`, the home page's `.home-sheet` renamed) holds the body
+of every explaining page. Where a layout holds the page to its width (the
+game, `/f1`), **`.sheet-bleed`** draws the same surface full-bleed behind the
+content with a `::before`, so the layout keeps its container. The sheet fades
+into the ground at the bottom (28rem, 20rem for the bleed), never meeting the
+footer on a line.
+
+**Per page:**
+
+- `/model` — sections reveal; the pipeline, the features and calibration
+  under `SectionHead`s; calibration on a stage; the matrix keeps its own
+  panel (a stage around it was a card in a card); ends on `FinishCard`. The
+  head's action is a split button to the matrix.
+- `/rules` — the index and the eight numbered sections on the sheet; the
+  rarity scale on a stage; ends on `FinishCard`.
+- `/contact` — the two routes are the head's actions (they were two cards a
+  sentence long); FAQ and credits under `SectionHead`s. An FAQ answer still
+  promised "a bonus for beating the model", removed in August; corrected.
+- `/privacy` — head and sheet only: a notice is read, not staged.
+- `/game` — the race header card became the head: the race is the title, the
+  lock clock and the model's status are its actions. Picks, standings and the
+  race review the same way; the model's bar on standings is a stage. No
+  reveals — the board is there at once.
+- `/f1` — the layout's caption and tabs on the sky (stacked on a phone), every
+  page of the section on `.sheet-bleed`; the in-page eyebrows take the tick.
+- Profile — the sky behind the identity card, which rises in. The card itself
+  (its own document, 2026-08-27) is untouched.
+- An invite, sign-in, onboarding, unsubscribe — the card is a stage (the
+  corner light) and an invite's eyebrow is the caption.
+- `/game/picks` lost its last emoji (🏆), against §9.
+
 ---
 
 ## 8. Motion
@@ -1688,8 +1752,10 @@ anything new that is tappable.
 ### 8.3 Entrances
 
 `.rise-in` (14px up, 640ms) with `.rise-in-2`…`.rise-in-5` adding 70ms each.
-**First view only, and rare** — all six uses on the site are in the home hero.
-Never animate content that appears on every navigation.
+It was **first view only** — the home hero — until 2026-11-28, when every page
+head (§7.21) started to rise on arrival: caption, title, lede, actions. The
+rule that replaced "never on every navigation": **only the head**, never the
+content under it, and never more than 640ms + 210ms of stagger.
 
 The mobile menu has its own version: `.menu-in` fades the overlay in 170ms,
 `.menu-item` staggers the links.
@@ -1711,8 +1777,12 @@ dynamics, and the second ground is what shaped how it was done:
   there. Nothing is ever lost to a reveal that did not run.
 - A feature row's stage lands 120 ms after its text, and that is the only
   stagger.
-- **Everywhere else, C-6 still holds.** No other page reveals on scroll; the
-  motion budget there stays with the start gantry (§7.7).
+- **Since 2026-11-28 the pages that explain reveal too** (`/model`,
+  `/rules`, `/contact`) — section by section, the same `Reveal`. **The pages
+  you work in do not**: the game, the standings, a race, `/f1`, the profile
+  and the privacy notice show their content at once. That is C-6's second
+  ground, kept where it matters: a board you came to read is never waiting
+  on an animation.
 
 The live mocks inside the chapters (§7.20) are the other half of the same
 decision: they run only while on screen, and they are real markup over real

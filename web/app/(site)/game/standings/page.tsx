@@ -1,3 +1,4 @@
+import PageHead from "@/components/PageHead";
 import Link from "next/link";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { CURRENT_SEASON } from "@/lib/constants";
@@ -174,13 +175,16 @@ export default async function StandingsPage({
   );
 
   return (
-    <div className="flex flex-col gap-8">
-      <header>
-        <p className="font-mono text-xs tracking-[0.2em] text-race uppercase">
-          Season {CURRENT_SEASON}
-        </p>
-        <h1 className="display mt-1 text-3xl font-extrabold tracking-tight">Standings</h1>
-      </header>
+    <>
+      <PageHead
+        contained
+        align="start"
+        kicker={`Season ${CURRENT_SEASON}`}
+        meta={model.races > 0 ? `${model.races} ${model.races === 1 ? "race" : "races"} scored` : undefined}
+        title="Standings"
+        lede="Ranked on duels won against the model. Every Sunday it sets the bar — clear it and the win is yours."
+      />
+    <div className="sheet-bleed flex flex-col gap-8 pt-10 sm:pt-12">
 
       {/* The model stands above the board, not in it — see GAME_DESIGN §2.5.
           Outside the league switcher on purpose: its season is the same
@@ -260,6 +264,7 @@ export default async function StandingsPage({
         />
       )}
     </div>
+    </>
   );
 }
 
@@ -320,7 +325,7 @@ function EmptyBoard({ points, races }: { points: number; races: number }) {
 function ModelBar({ points, races }: { points: number; races: number }) {
   const perRace = races > 0 ? points / races : 0;
   return (
-    <section className="glass-card flex flex-col gap-3 border-race/25 p-5 sm:flex-row sm:items-center sm:justify-between">
+    <section className="stage stage--top-left flex flex-col gap-3 p-5! sm:flex-row sm:items-center sm:justify-between sm:p-6!">
       <div>
         <p className="font-mono text-xs tracking-[0.2em] text-race uppercase">
           The bar
@@ -377,7 +382,7 @@ function Board({
           looked like the caption for everything under it. Naming the board
           is half of telling the two lists apart; the other half is that the
           archive is drawn a weight lighter (see SeasonRaces). */}
-      <h2 className="font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+      <h2 className="caption-h2">
         The field
       </h2>
       <div className="mt-5">

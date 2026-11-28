@@ -83,7 +83,7 @@ export default async function WeekendPage({
   return (
     <>
       <section className="mt-12">
-        <p className="font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+        <p className="caption-h2">
           Round {weekend.round} of {calendar.length}
           {weekend.sprint ? " · Sprint weekend" : ""}
         </p>
@@ -109,7 +109,7 @@ export default async function WeekendPage({
       </section>
 
       <section className="mt-16 border-t border-line pt-10">
-        <h2 className="font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+        <h2 className="caption-h2">
           Results
         </h2>
         {entries.length > 0 ? (

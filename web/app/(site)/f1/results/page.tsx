@@ -85,7 +85,7 @@ export default async function ResultsPage() {
       {latest && latestData ? (
         <section className="mt-12">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-            <h2 className="font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+            <h2 className="caption-h2">
               Latest · Round {latest.round} · {latest.name}
             </h2>
             <Link
@@ -162,7 +162,7 @@ export default async function ResultsPage() {
 
       {summaries.length > 0 && (
         <section className="mt-16 border-t border-line pt-10">
-          <h2 className="font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+          <h2 className="caption-h2">
             The season
           </h2>
           <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-mute">

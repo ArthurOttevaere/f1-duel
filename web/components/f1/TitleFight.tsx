@@ -96,7 +96,7 @@ export default function TitleFight({ fight }: { fight: Fight }) {
   if (fight.over) {
     return (
       <section className="mt-12">
-        <h2 className="font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+        <h2 className="caption-h2">
           World champion
         </h2>
         <p className="display mt-3 text-3xl font-extrabold tracking-tight">{name}</p>
@@ -120,7 +120,7 @@ export default function TitleFight({ fight }: { fight: Fight }) {
   return (
     <section className="mt-12">
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 className="font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+        <h2 className="caption-h2">
           Title fight
         </h2>
         <p className="font-mono text-[0.7rem] text-ink-mute">
