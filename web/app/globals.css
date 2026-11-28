@@ -444,26 +444,6 @@ figcaption {
   mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
 }
 
-/* The product shot on the home page (components/PickBoardShot.tsx). It is the
-   real pick screen, not a picture of one, so it is not put in a browser chrome
-   or a phone bezel — the two clichés. It simply runs past its column and
-   dissolves.
-
-   Two nested elements rather than one `mask-composite: intersect`, which still
-   wants a -webkit- prefix with a different keyword on Safari. The horizontal
-   fade is desktop-only: below `lg` the board is exactly as wide as its column
-   and there is nothing to run past. */
-.shot-fade-y {
-  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 74%, transparent 100%);
-  mask-image: linear-gradient(to bottom, black 0%, black 74%, transparent 100%);
-}
-@media (min-width: 1024px) {
-  .shot-fade-x {
-    -webkit-mask-image: linear-gradient(to right, black 0%, black 62%, transparent 100%);
-    mask-image: linear-gradient(to right, black 0%, black 62%, transparent 100%);
-  }
-}
-
 /* The championship stub's tear line (components/PickStub.tsx): a perforation
    drawn as two gradients, and a notch bitten out of each edge. Same principle
    as the chequered flag above — a line, not an image. */
@@ -801,6 +781,154 @@ figcaption {
 }
 @media (prefers-reduced-motion: reduce) {
   .story-in {
+    animation: none;
+  }
+}
+
+/* ─── The home page's chapters (components/home/*, DESIGN §7.20) ─────────── */
+
+/* The sheet. Everything under the hero sits on one surface a step lighter
+   than the ground, with its top corners rounded — it reads as a page laid
+   over the hero rather than as the hero continuing. One surface for the whole
+   rest of the page, ended by the footer: not a band (§1.4), which is a strip
+   of colour that starts and stops between sections. */
+.home-sheet {
+  position: relative;
+  background: #0d0f15;
+  border-radius: 2rem 2rem 0 0;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 -24px 60px rgb(3 5 16 / 0.55);
+}
+@media (max-width: 639px) {
+  .home-sheet {
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+}
+
+/* The stage a mock is played on: a panel lit from one corner in the race
+   red, cropping whatever runs inside it. The light is a radial gradient on
+   the panel itself — no blur filter, no extra layer (§10.3). */
+.stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  background-color: #0f1118;
+  padding: 2rem 1.25rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+@media (min-width: 640px) {
+  .stage {
+    padding: 2.75rem 2.75rem;
+  }
+}
+.stage--top-left {
+  background-image: radial-gradient(ellipse 70% 60% at 0% 0%, rgb(200 16 46 / 0.2), transparent 70%);
+}
+.stage--top-right {
+  background-image: radial-gradient(ellipse 70% 60% at 100% 0%, rgb(200 16 46 / 0.18), transparent 70%);
+}
+.stage--bottom-left {
+  background-image: radial-gradient(ellipse 70% 60% at 0% 100%, rgb(200 16 46 / 0.2), transparent 70%);
+}
+.stage--bottom-right {
+  background-image: radial-gradient(ellipse 70% 60% at 100% 100%, rgb(200 16 46 / 0.2), transparent 70%);
+}
+/* The duel slider sits flush in its stage: the rows are the whole picture. */
+.stage.stage--flush {
+  padding: 2rem 0 0;
+}
+
+/* The entrance (components/home/Reveal.tsx). A block comes into focus — out
+   of an 8px blur, up 24px — as it reaches the reader. Hidden only when
+   scripting is on, so nothing is ever lost to a page that cannot run it. */
+@media (scripting: enabled) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(8px);
+    transition:
+      opacity 700ms var(--ease-out-strong),
+      transform 900ms var(--ease-out-strong),
+      filter 700ms var(--ease-out-strong);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal[data-in] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  /* The matrix fills from its top-left corner once its stage has arrived. */
+  .reveal .mx-cell {
+    background: transparent;
+    transition: background-color 500ms var(--ease-out-strong);
+    transition-delay: calc(var(--d, 0ms) + 250ms);
+  }
+  .reveal[data-in] .mx-cell {
+    background: var(--fill);
+  }
+  .reveal .mx-pick {
+    box-shadow: inset 0 0 0 1.5px transparent;
+    transition:
+      background-color 500ms var(--ease-out-strong) calc(var(--d, 0ms) + 250ms),
+      box-shadow 300ms var(--ease-out-strong) var(--pd, 0ms);
+  }
+  .reveal[data-in] .mx-pick {
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  }
+
+  /* The ticket: the bar runs to the model's chance, then the stamp lands. */
+  .reveal .bold-bar {
+    width: 0;
+    transition: width 800ms var(--ease-out-strong) 400ms;
+  }
+  .reveal[data-in] .bold-bar {
+    width: var(--w);
+  }
+  .reveal .bold-stamp {
+    opacity: 0;
+    transform: scale(1.6) rotate(-8deg);
+    transition:
+      opacity 180ms ease 1150ms,
+      transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1) 1150ms;
+  }
+  .reveal[data-in] .bold-stamp {
+    opacity: 1;
+    transform: rotate(-4deg);
+  }
+}
+/* Without scripting, everything is simply in its finished state. */
+.mx-cell { background: var(--fill); }
+.mx-pick { box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+.bold-bar { width: var(--w); }
+.bold-stamp { transform: rotate(-4deg); }
+
+/* A driver dropping into a slot of the live pick board. */
+.slot-drop {
+  animation: slotDrop 420ms var(--ease-out-strong);
+}
+@keyframes slotDrop {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transform: none !important;
+    filter: none !important;
+    transition: opacity 300ms ease !important;
+  }
+  .reveal .mx-cell,
+  .reveal .mx-pick,
+  .reveal .bold-bar,
+  .reveal .bold-stamp {
+    transition: none !important;
+  }
+  .slot-drop {
     animation: none;
   }
 }

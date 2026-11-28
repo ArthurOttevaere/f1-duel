@@ -21,7 +21,7 @@ export interface LatestMatrix {
  * fat JSON blob, so only the single entry we are going to draw is fetched.
  *
  * This lived inside `/model`'s page until the home page started drawing a crop
- * of the same matrix (`ProbabilityShot`). Two callers, one query: `cache()`
+ * of the same matrix (`MatrixLive`). Two callers, one query: `cache()`
  * collapses them for the request, the way `nextRace` and `getOwnProfile` do.
  */
 export const latestMatrix = cache(async (): Promise<LatestMatrix | null> => {

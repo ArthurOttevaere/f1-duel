@@ -1,45 +1,50 @@
 import Link from "next/link";
 import Arrow from "@/components/Arrow";
 import NextRaceLine from "@/components/NextRaceLine";
-import PickBoardShot from "@/components/PickBoardShot";
-import ProbabilityShot from "@/components/ProbabilityShot";
-import { latestMatrix } from "@/lib/latestMatrix";
+import NextRaceCountdown from "@/components/NextRaceCountdown";
 import HeroRaceCard from "@/components/HeroRaceCard";
-import LastRaceProof, { loadLastRace } from "@/components/LastRaceProof";
+import BoldCall, { multiplierOf, type BoldCallData } from "@/components/home/BoldCall";
+import { ChapterHead, ChapterTag, FeatureRow, Stage } from "@/components/home/Chapter";
+import ChapterIndex from "@/components/home/ChapterIndex";
+import CountUp from "@/components/home/CountUp";
+import DuelSlider from "@/components/home/DuelSlider";
+import MatrixLive from "@/components/home/MatrixLive";
+import PickBoardLive from "@/components/home/PickBoardLive";
+import Reveal from "@/components/home/Reveal";
+import { latestMatrix } from "@/lib/latestMatrix";
+import { loadLastRace, type LastRace } from "@/lib/lastRace";
 import { formatPoints } from "@/lib/format";
 import { circuitTrace } from "@/lib/circuits";
 import { nextRace } from "@/lib/nextRace";
+import type { Driver } from "@/lib/types";
 
-const DUEL_STEPS = [
-  {
-    step: "01",
-    title: "Call your top 10",
-    body: "Every race weekend, predict the finishing order of the Grand Prix — free to edit until the lights go out on Sunday.",
-  },
-  {
-    step: "02",
-    title: "The model answers",
-    body: "A machine-learning ensemble trained on eight seasons of Formula 1 locks its own top 10 after qualifying. Same race, same rules, no excuses.",
-  },
-  {
-    step: "03",
-    title: "Boldness pays",
-    body: "Every correct call scores — and the less the model believed in your pick, the bigger the multiplier. Parroting the favourites won't cut it.",
-  },
-];
+/** The chapters' common width: wider than the old 64rem sections, because a
+ *  feature row is text *and* a stage, and the stage wants the room. */
+const CHAPTER = "mx-auto w-[min(72rem,calc(100%-2rem))] scroll-mt-24 py-24 sm:py-32";
 
 /**
- * The last step is the one that carries the game, so it is the one that gets a
- * way out of the section.
- *
- * The four-rung scale used to be printed under it. Before that it was its own
- * block further down the page, which read as one seven-row list because both
- * halves were drawn in the same hand. Neither is here now: a home page states
- * that boldness pays, and `/rules` is where somebody who wants the numbers
- * goes — it has the whole formula, in three sections, and it was already the
- * canonical copy of it. The step points there instead of paraphrasing it.
+ * The boldest exact call that was there to be made at the last race: of the
+ * ten drivers who finished in the points, the one the model gave the least
+ * chance of finishing exactly where they did. Null when the matrix on file is
+ * not that race's (a weekend in progress), or when even the longest shot was a
+ * favourite — a ×1 ticket would argue the opposite of the chapter it sits in.
  */
-const PAYOFF_STEP = "03";
+function boldestCall(
+  last: LastRace | null,
+  matrix: Awaited<ReturnType<typeof latestMatrix>>,
+): BoldCallData | null {
+  if (!last || !matrix || matrix.race.round !== last.race.round) return null;
+  const probs = new Map(matrix.drivers.map((d) => [d.driverId, d.probs]));
+  let best: BoldCallData | null = null;
+  for (const r of last.rows) {
+    const d = r.official;
+    const p = d ? probs.get(d.id)?.[r.position - 1] : undefined;
+    if (!d || p === undefined) continue;
+    if (!best || p < best.probability)
+      best = { driver: d, position: r.position, probability: p, raceName: last.race.name };
+  }
+  return best && multiplierOf(best.probability) >= 2 ? best : null;
+}
 
 export default async function Home() {
   // Both reads are request-cached and shared with the components below, so
@@ -48,9 +53,13 @@ export default async function Home() {
   const lastRace = await loadLastRace();
   const race = await nextRace();
   const trace = circuitTrace(race?.circuit);
-  // Only to know whether the opponent section has a second column to fill.
-  // The read is request-cached and ProbabilityShot below shares it.
-  const hasMatrix = Boolean(await latestMatrix());
+  const matrix = await latestMatrix();
+  const bold = boldestCall(lastRace, matrix);
+  // The live board plays the last race's real top 10, in order.
+  const byId = new Map((lastRace?.roster ?? []).map((d) => [d.driver_id, d]));
+  const boardOrder = (lastRace?.official ?? [])
+    .map((id) => byId.get(id))
+    .filter((d): d is Driver => Boolean(d));
 
   return (
     <>
@@ -192,7 +201,7 @@ export default async function Home() {
             thing at the bottom of an iPhone is the home indicator, not the
             page: without it the arrow sits under the bar. */}
         <Link
-          href={lastRace ? "#last-race" : "#the-game"}
+          href="#chapters"
           className="rise-in rise-in-5 group absolute inset-x-0 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] mx-auto flex w-fit flex-col items-center gap-2 px-4 text-center sm:bottom-10 sm:gap-2.5"
         >
           <span className="font-mono text-[0.65rem] tracking-[0.18em] text-ink-mute uppercase transition-colors group-hover:text-ink-dim sm:text-ink-dim sm:group-hover:text-ink">
@@ -239,132 +248,238 @@ export default async function Home() {
         </Link>
       </section>
 
-      {/* ─── The proof ────────────────────────────────────────────────── */}
-      <LastRaceProof />
+      {/* ─── The chapters ─────────────────────────────────────────────── */}
+      {/* Everything under the hero is one sheet laid over it (DESIGN §7.20):
+          an index, then four chapters — predict, the model, the proof,
+          the score — each a centred head and a row of text against a stage
+          where the real thing is being played. */}
+      <div id="chapters" className="home-sheet scroll-mt-16">
+        <ChapterIndex />
 
-      {/* ─── The game ─────────────────────────────────────────────────── */}
-      <section
-        id="the-game"
-        className="mx-auto w-[min(64rem,calc(100%-2rem))] scroll-mt-24 py-24"
-      >
-        <p className="font-mono text-xs tracking-[0.2em] text-race uppercase">
-          The game
-        </p>
-        <h2 className="display mt-3 max-w-xl text-3xl font-extrabold tracking-tight sm:text-4xl">
-          A season-long duel against the machine
-        </h2>
-
-        <div className="mt-10 grid gap-12 lg:grid-cols-[minmax(0,1fr)_19rem] lg:gap-14">
-          {/* Three equal numbered cards is the block any model produces when
-              asked "how does it work", and this site had it twice. The cards
-              are gone: the numeral hangs in the margin, a hairline separates
-              the steps, and the whole thing is the house rule — space and
-              type, never a band (§1.4) — applied to the one block that had
-              forgotten it. */}
-          <ol className="border-b border-line">
-            {DUEL_STEPS.map((s) => (
-              <li
-                key={s.step}
-                className="grid grid-cols-[2.25rem_minmax(0,1fr)] gap-x-4 border-t border-line py-7 sm:grid-cols-[4rem_minmax(0,1fr)] sm:gap-x-8 sm:py-9"
-              >
-                {/* The <ol> already numbers this list for a screen reader; the
-                    numeral is the same count, drawn. */}
-                <span
-                  aria-hidden
-                  className="font-mono text-2xl leading-none font-semibold text-race tabular-nums sm:text-4xl"
+        {/* ── Predict ── */}
+        <section id="predict" className={CHAPTER}>
+          <ChapterHead
+            tag="Predict"
+            title={
+              <>
+                Ten drivers. One order.
+                <br />
+                Every Grand Prix.
+              </>
+            }
+            lede="Call the finishing order before the race. The model calls its own. Same race, same rules, no excuses."
+          />
+          <div className="mt-16 sm:mt-24">
+            <FeatureRow
+              label="The board"
+              title="Drag your top 10 into order"
+              body="Every race weekend the board opens. Fill it on your phone in a minute, or agonise over it all Saturday night."
+              points={[
+                "Free to change until the lights go out on Sunday — then it locks, for you and the model alike.",
+                "Vote the Driver of the Day for +5, and bet on a safety car for +8.",
+                "Pick the world champions before it's obvious, and settle the season in a private league.",
+              ]}
+              action={
+                <Link
+                  href="/game"
+                  className="pressable btn-race inline-block px-7 py-3 text-sm font-semibold"
                 >
-                  {s.step}
-                </span>
-                <div>
-                  <h3 className="display text-lg font-extrabold tracking-tight sm:text-xl">
-                    {s.title}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-dim">
-                    {s.body}
-                  </p>
-                  {/* See PAYOFF_STEP. The one link out of the section, on the
-                      step that earns it (§7.9). */}
-                  {s.step === PAYOFF_STEP && (
-                    <Link
-                      href="/rules#scoring"
-                      className="pressable group mt-4 inline-flex items-center gap-2 text-sm font-semibold text-race"
-                    >
-                      <span className="group-hover:underline">
-                        What a call is worth
-                      </span>
-                      <Arrow />
-                    </Link>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ol>
-
-          {/* The screen the three steps describe, running past the column.
-              See PickBoardShot — it is the board itself, not a picture. */}
-          <PickBoardShot />
-        </div>
-
-        <p className="mt-10 max-w-2xl text-sm leading-relaxed text-ink-mute">
-          Plus: vote the Driver of the Day, pick your world champions before
-          it&apos;s obvious, and settle it all in a private league with your
-          friends.
-        </p>
-      </section>
-
-      {/* ─── The opponent ─────────────────────────────────────────────── */}
-      {/* No background treatment here, on purpose — see the note in
-          globals.css where `.zone-glow` used to be. */}
-      <section>
-        {/* Two columns only when there is a second column to fill. Between
-            seasons, and before the model has played a race, there is no matrix
-            to crop and the text takes the width it wants rather than hugging
-            the left of an empty half — the same rule the hero follows with its
-            circuit trace. */}
-        <div
-          className={`mx-auto grid gap-12 py-24 ${
-            hasMatrix
-              ? "w-[min(64rem,calc(100%-2rem))] lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-center lg:gap-16"
-              : "w-[min(48rem,calc(100%-2rem))]"
-          }`}
-        >
-          <div>
-            <p className="font-mono text-xs tracking-[0.2em] text-race uppercase">
-              The opponent
-            </p>
-            {/* "Not just any opponent" said nothing: strip the words and it
-                could sit on any product. The heading is the claim the section
-                is actually making, with the number in it. */}
-            <h2 className="display mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
-              It runs the race ten thousand times before you do
-            </h2>
-            <p className="mt-4 leading-relaxed text-ink-dim">
-              Then it reads off, for every driver, how often they finished in
-              each position. That grid is the whole game: the model plays the
-              top 10 that maximises its own score from it, and your rarity
-              multiplier is read straight out of the same numbers.
-            </p>
-            {/* Not "what it expects this weekend": since migration 0009 the
-                grid for a race that is still open is nobody's to read — the
-                model is held to the same lock as the players. What /model
-                publishes is the last race it actually played. */}
-            <Link
-              href="/model"
-              className="pressable group mt-8 inline-flex items-center gap-2.5 rounded-control border border-line-hi px-6 py-3 text-sm font-semibold transition-colors hover:bg-glass-strong"
-            >
-              See how it read the last race
-              <Arrow />
-            </Link>
+                  Make your call
+                </Link>
+              }
+              stage={
+                <Stage glow="top-right" className="flex justify-center">
+                  <PickBoardLive
+                    drivers={boardOrder}
+                    raceName={lastRace?.race.name ?? null}
+                  />
+                </Stage>
+              }
+            />
           </div>
+        </section>
 
-          {/* The matrix itself, cropped, instead of the spec card that used to
-              sit here. `Ensemble · XGBoost + LightGBM` is a résumé, and the
-              paragraph beside it described a grid nobody could see; /model
-              publishes all four of those facts anyway. See ProbabilityShot —
-              like the pick board, it is the real thing, not a picture of it. */}
-          <ProbabilityShot />
-        </div>
-      </section>
+        {/* ── The model ── */}
+        <section id="opponent" className={CHAPTER}>
+          <ChapterHead
+            tag="The model"
+            title="It runs the race ten thousand times before you do"
+            lede={"A machine-learning ensemble trained on eight seasons of Formula\u00a01. It doesn't guess the race — it reads the odds of every finish."}
+          />
+          <div className="mt-16 sm:mt-24">
+            <FeatureRow
+              flip
+              label="The matrix"
+              title="Then it plays the odds"
+              body="For every driver, how often they finished in each position. That grid is the whole game."
+              points={[
+                "It files the top 10 that maximises its own score — the ringed diagonal.",
+                "Its entry is locked after qualifying, and held behind the same lock as yours.",
+                "Your multiplier is read straight out of the same numbers.",
+              ]}
+              action={
+                <Link
+                  href="/model"
+                  className="pressable group inline-flex items-center gap-2 text-sm font-semibold text-race"
+                >
+                  <span className="group-hover:underline">
+                    See how it read the last race
+                  </span>
+                  <Arrow />
+                </Link>
+              }
+              stage={
+                matrix ? (
+                  <Stage glow="bottom-left" className="flex justify-center">
+                    <MatrixLive
+                      drivers={matrix.drivers}
+                      raceName={matrix.race.name}
+                    />
+                  </Stage>
+                ) : null
+              }
+            />
+          </div>
+        </section>
+
+        {/* ── The proof ── */}
+        {lastRace && (
+          <section id="last-race" className={CHAPTER}>
+            <ChapterHead
+              tag={<>The last race · Round {lastRace.race.round}</>}
+              title={<>The {lastRace.race.name}, called and answered</>}
+              lede={`Left of the line, the ten it filed before the race. Right of it, the ten who finished. Drag it across${
+                lastRace.exact > 0
+                  ? " — the rows in green are the ones it got exactly."
+                  : ". Not one of them exact this time: every point it took, it took by being close."
+              }`}
+            />
+            <Reveal className="mt-14 sm:mt-20">
+              <DuelSlider rows={lastRace.rows} raceName={lastRace.race.name} />
+            </Reveal>
+            <Reveal className="mt-8 flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <p className="font-mono text-[0.6rem] tracking-[0.14em] text-ink-mute uppercase">
+                  Model total
+                </p>
+                <p className="mt-1.5 max-w-md text-sm text-ink-dim">
+                  {lastRace.top10} of its 10 finished in the top 10 ·{" "}
+                  {lastRace.withinOne} within a place · {lastRace.exact} on the
+                  nose. Nothing here is a mock-up: it is the entry it filed,
+                  scored by the same rules as yours.
+                </p>
+              </div>
+              <p className="font-mono text-6xl leading-none font-semibold sm:text-7xl">
+                <CountUp to={lastRace.total} format="points" />
+              </p>
+            </Reveal>
+            <Reveal className="mt-10 flex flex-col items-start gap-4 border-t border-line pt-8 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-lg font-semibold tracking-tight sm:text-xl">
+                Could you have done better?
+              </p>
+              <div className="flex flex-wrap items-center gap-5">
+                <Link
+                  href="/game"
+                  className="pressable btn-race px-7 py-3 text-sm font-semibold"
+                >
+                  Play the next duel
+                </Link>
+                <Link
+                  href={`/game/races/${lastRace.race.round}`}
+                  className="group flex items-center gap-2 text-sm font-semibold text-ink-dim transition-colors hover:text-ink"
+                >
+                  <span className="group-hover:underline">See the full race</span>
+                  <Arrow />
+                </Link>
+              </div>
+            </Reveal>
+          </section>
+        )}
+
+        {/* ── Score ── */}
+        <section id="score" className={CHAPTER}>
+          <ChapterHead
+            tag="Score"
+            title="Boldness pays"
+            lede="Every correct call scores. The less the model believed in it, the more it multiplies. Parroting the favourites won't cut it."
+          />
+          <div className="mt-16 sm:mt-24">
+            <FeatureRow
+              label={bold ? "The call it didn't make" : "The rule"}
+              title={
+                bold ? (
+                  <>
+                    {bold.driver.name}, P{bold.position}, at the{" "}
+                    {bold.raceName.replace(" Grand Prix", " GP")}
+                  </>
+                ) : (
+                  "Ten points, times the long odds"
+                )
+              }
+              body={
+                bold
+                  ? `The model gave that ${
+                      bold.probability < 0.01
+                        ? "under 1"
+                        : Math.round(bold.probability * 100)
+                    }%. Called exactly, it was worth ${
+                      10 * multiplierOf(bold.probability)
+                    } points — ${multiplierOf(bold.probability)} times what a favourite pays.`
+                  : "An exact call is worth ten points, and the multiplier is the model's own doubt about it."
+              }
+              points={[
+                "Exact position: 10 points. One place off: 5. Elsewhere in the top 10: 2.",
+                "The multiplier is for exact calls only, read from the model's odds at the lock.",
+                "Copy the favourites and you get the model's score. Beat it with a read it didn't make.",
+              ]}
+              action={
+                <Link
+                  href="/rules#scoring"
+                  className="pressable group inline-flex items-center gap-2 text-sm font-semibold text-race"
+                >
+                  <span className="group-hover:underline">What a call is worth</span>
+                  <Arrow />
+                </Link>
+              }
+              stage={
+                bold ? (
+                  <Stage glow="top-left" className="flex justify-center">
+                    <BoldCall data={bold} />
+                  </Stage>
+                ) : null
+              }
+            />
+          </div>
+        </section>
+
+        {/* ── The call ── */}
+        <section className="mx-auto w-[min(48rem,calc(100%-2rem))] pt-8 pb-32 text-center sm:pb-40">
+          <Reveal className="flex flex-col items-center">
+            {race ? (
+              <>
+                <ChapterTag>
+                  Round {race.round}
+                  {race.circuit ? ` · ${race.circuit}` : ""}
+                </ChapterTag>
+                <h2 className="display mt-5 text-[2rem] leading-[1.05] font-extrabold tracking-tight sm:text-5xl">
+                  The {race.name} is open
+                </h2>
+                <NextRaceCountdown to={race.race_at} className="mt-10 justify-center" />
+              </>
+            ) : (
+              <h2 className="display text-[2rem] leading-[1.05] font-extrabold tracking-tight sm:text-5xl">
+                Beat the model next season
+              </h2>
+            )}
+            <Link
+              href="/game"
+              className="pressable btn-race mt-12 px-9 py-4 text-base font-semibold"
+            >
+              Make your call
+            </Link>
+          </Reveal>
+        </section>
+      </div>
     </>
   );
 }
