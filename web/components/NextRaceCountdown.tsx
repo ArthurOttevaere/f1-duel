@@ -69,7 +69,7 @@ export default function NextRaceCountdown({
   className = "",
 }: {
   to: string;
-  variant?: "tower" | "inline";
+  variant?: "tower" | "inline" | "clock";
   className?: string;
 }) {
   const target = new Date(to).getTime();
@@ -98,6 +98,29 @@ export default function NextRaceCountdown({
           : { "aria-hidden": true })}
       >
         {!left ? "--d --h" : left.ms === 0 ? "lights out" : coarse(left)}
+      </span>
+    );
+  }
+
+  // `clock` — one run of ticking digits, `2d 19:40:05`, for the hero's
+  // floating race card, where the clock is one stat among three and the
+  // four-column lap board would outweigh the circuit above it.
+  if (variant === "clock") {
+    return (
+      <span
+        className={`font-mono tabular-nums ${className}`}
+        {...(left && left.ms > 0
+          ? {
+              role: "timer",
+              "aria-label": `${left.d} days, ${left.h} hours, ${left.m} minutes until the race`,
+            }
+          : { "aria-hidden": true })}
+      >
+        {!left
+          ? "--:--:--"
+          : left.ms === 0
+            ? "Lights out"
+            : `${left.d > 0 ? `${left.d}d ` : ""}${pad(left.h)}:${pad(left.m)}:${pad(left.s)}`}
       </span>
     );
   }

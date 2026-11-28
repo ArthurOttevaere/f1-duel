@@ -372,17 +372,8 @@ figcaption {
   }
 }
 
-.hero-grid {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image:
-    linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
-  background-size: 72px 72px;
-  -webkit-mask-image: radial-gradient(ellipse 90% 65% at 50% 30%, black 25%, transparent 78%);
-  mask-image: radial-gradient(ellipse 90% 65% at 50% 30%, black 25%, transparent 78%);
-}
+/* `.hero-grid` (the 72px telemetry grid behind the hero) was removed on
+   2026-11-28 with the hero's new ground, `.hero-sky` (DESIGN §6.3). */
 
 /* Profile cover — the banner behind the avatar. The team colour comes in as an
    inline gradient (it changes with the championship pick, so it can't live in a
@@ -442,26 +433,6 @@ figcaption {
   background-size: 12px 12px; /* 6px squares → 2 rows */
   -webkit-mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
   mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
-}
-
-/* The product shot on the home page (components/PickBoardShot.tsx). It is the
-   real pick screen, not a picture of one, so it is not put in a browser chrome
-   or a phone bezel — the two clichés. It simply runs past its column and
-   dissolves.
-
-   Two nested elements rather than one `mask-composite: intersect`, which still
-   wants a -webkit- prefix with a different keyword on Safari. The horizontal
-   fade is desktop-only: below `lg` the board is exactly as wide as its column
-   and there is nothing to run past. */
-.shot-fade-y {
-  -webkit-mask-image: linear-gradient(to bottom, black 0%, black 74%, transparent 100%);
-  mask-image: linear-gradient(to bottom, black 0%, black 74%, transparent 100%);
-}
-@media (min-width: 1024px) {
-  .shot-fade-x {
-    -webkit-mask-image: linear-gradient(to right, black 0%, black 62%, transparent 100%);
-    mask-image: linear-gradient(to right, black 0%, black 62%, transparent 100%);
-  }
 }
 
 /* The championship stub's tear line (components/PickStub.tsx): a perforation
@@ -803,4 +774,442 @@ figcaption {
   .story-in {
     animation: none;
   }
+}
+
+/* ─── The home page's chapters (components/home/*, DESIGN §7.20) ─────────── */
+
+/* The sheet. Everything under the hero sits on one surface a step lighter
+   than the ground, with its top corners rounded — it reads as a page laid
+   over the hero rather than as the hero continuing. One surface for the whole
+   rest of the page, ended by the footer: not a band (§1.4), which is a strip
+   of colour that starts and stops between sections. */
+.home-sheet {
+  position: relative;
+  /* It dissolves back into the ground over its last 28rem, so it ends under
+     the closing block instead of meeting the footer in a hard edge — a sheet
+     that stops on a line is a band after all (§1.4). */
+  background: linear-gradient(
+    to bottom,
+    #0d0f15 0,
+    #0d0f15 calc(100% - 28rem),
+    var(--color-bg) 100%
+  );
+  border-radius: 2rem 2rem 0 0;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 -24px 60px rgb(3 5 16 / 0.55);
+}
+@media (max-width: 639px) {
+  .home-sheet {
+    border-radius: 1.25rem 1.25rem 0 0;
+  }
+}
+
+/* The stage a mock is played on: a panel lit from one corner in the race
+   red, cropping whatever runs inside it. The light is a radial gradient on
+   the panel itself — no blur filter, no extra layer (§10.3). */
+.stage {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  background-color: #0f1118;
+  padding: 2rem 1.25rem;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+@media (min-width: 640px) {
+  .stage {
+    padding: 2.75rem 2.75rem;
+  }
+}
+.stage--top-left {
+  background-image: radial-gradient(ellipse 70% 60% at 0% 0%, rgb(200 16 46 / 0.2), transparent 70%);
+}
+.stage--top-right {
+  background-image: radial-gradient(ellipse 70% 60% at 100% 0%, rgb(200 16 46 / 0.18), transparent 70%);
+}
+.stage--bottom-left {
+  background-image: radial-gradient(ellipse 70% 60% at 0% 100%, rgb(200 16 46 / 0.2), transparent 70%);
+}
+.stage--bottom-right {
+  background-image: radial-gradient(ellipse 70% 60% at 100% 100%, rgb(200 16 46 / 0.2), transparent 70%);
+}
+/* The duel slider sits flush in its stage: the rows are the whole picture. */
+.stage.stage--flush {
+  padding: 2rem 0 0;
+}
+
+/* The entrance (components/home/Reveal.tsx). A block comes into focus — out
+   of an 8px blur, up 24px — as it reaches the reader. Hidden only when
+   scripting is on, so nothing is ever lost to a page that cannot run it. */
+@media (scripting: enabled) {
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    filter: blur(8px);
+    transition:
+      opacity 700ms var(--ease-out-strong),
+      transform 900ms var(--ease-out-strong),
+      filter 700ms var(--ease-out-strong);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal[data-in] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  /* The matrix fills from its top-left corner once its stage has arrived. */
+  .reveal .mx-cell {
+    background: transparent;
+    transition: background-color 500ms var(--ease-out-strong);
+    transition-delay: calc(var(--d, 0ms) + 250ms);
+  }
+  .reveal[data-in] .mx-cell {
+    background: var(--fill);
+  }
+  .reveal .mx-pick {
+    box-shadow: inset 0 0 0 1.5px transparent;
+    transition:
+      background-color 500ms var(--ease-out-strong) calc(var(--d, 0ms) + 250ms),
+      box-shadow 300ms var(--ease-out-strong) var(--pd, 0ms);
+  }
+  .reveal[data-in] .mx-pick {
+    box-shadow: inset 0 0 0 1.5px var(--color-ink);
+  }
+
+  /* The call chart: the drawing wipes in from the calls' side, and each
+     line fades up in order. */
+  .reveal .call-lines {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 1100ms var(--ease-out-strong) 250ms;
+  }
+  .reveal[data-in] .call-lines {
+    clip-path: inset(0 -10% 0 0);
+  }
+  .reveal .call-line {
+    opacity: 0;
+    transition: opacity 500ms ease;
+    transition-delay: calc(300ms + var(--i, 0) * 90ms);
+  }
+  .reveal[data-in] .call-line {
+    opacity: 1;
+  }
+
+  /* The ticket: the bar runs to the model's chance, then the stamp lands. */
+  .reveal .bold-bar {
+    width: 0;
+    transition: width 800ms var(--ease-out-strong) 400ms;
+  }
+  .reveal[data-in] .bold-bar {
+    width: var(--w);
+  }
+  .reveal .bold-stamp {
+    opacity: 0;
+    transform: scale(1.6) rotate(-8deg);
+    transition:
+      opacity 180ms ease 1150ms,
+      transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1) 1150ms;
+  }
+  .reveal[data-in] .bold-stamp {
+    opacity: 1;
+    transform: rotate(-4deg);
+  }
+}
+/* Without scripting, everything is simply in its finished state. */
+.mx-cell { background: var(--fill); }
+.mx-pick { box-shadow: inset 0 0 0 1.5px var(--color-ink); }
+.bold-bar { width: var(--w); }
+.bold-stamp { transform: rotate(-4deg); }
+
+/* A driver dropping into a slot of the live pick board. */
+.slot-drop {
+  animation: slotDrop 420ms var(--ease-out-strong);
+}
+@keyframes slotDrop {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    transform: none !important;
+    filter: none !important;
+    transition: opacity 300ms ease !important;
+  }
+  .reveal .mx-cell,
+  .reveal .mx-pick,
+  .reveal .bold-bar,
+  .reveal .bold-stamp,
+  .reveal .call-lines,
+  .reveal .call-line {
+    transition: none !important;
+  }
+  .slot-drop {
+    animation: none;
+  }
+}
+
+/* "Open for calls": the one dot on the page that breathes. */
+.live-dot {
+  animation: livePulse 2.4s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(255 30 60 / 0.5); }
+  50% { box-shadow: 0 0 0 5px rgb(255 30 60 / 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+}
+
+/* The home page's finish line (components/home/FinishCard.tsx): the one big
+   card on the page, lit from the bottom-right, with the circuit ghosted off
+   its edge. 24px — the largest radius on the site, for the largest object. */
+.finish-card {
+  border: 1px solid var(--color-line);
+  border-radius: 24px;
+  background-color: #10121a;
+  background-image:
+    radial-gradient(ellipse 60% 70% at 100% 100%, rgb(200 16 46 / 0.28), transparent 70%),
+    radial-gradient(ellipse 50% 50% at 0% 0%, rgb(255 255 255 / 0.04), transparent 70%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    var(--shadow-panel);
+}
+@media (max-width: 639px) {
+  .finish-card {
+    border-radius: 18px;
+  }
+}
+.finish-ghost {
+  position: absolute;
+  right: -18%;
+  bottom: -30%;
+  width: 80%;
+  opacity: 0.16;
+  filter: blur(14px);
+  pointer-events: none;
+}
+@media (max-width: 767px) {
+  /* §10.3: a phone gets the ghost smaller and sharper-cut. */
+  .finish-ghost {
+    width: 120%;
+    right: -50%;
+    bottom: -12%;
+    filter: blur(8px);
+    opacity: 0.12;
+  }
+}
+
+/* The hero's new ground: a horizon of race-red light rising from below the
+   stage, a cooler wash from the top, and nothing else — the grid and the
+   blurred ghost circuit are gone from the hero. The horizon is the one light;
+   the circuit sits in it. */
+.hero-sky {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 100%, rgb(200 16 46 / 0.32), rgb(200 16 46 / 0.08) 55%, transparent 75%),
+    radial-gradient(ellipse 60% 45% at 50% -5%, rgb(150 165 255 / 0.07), transparent 70%);
+}
+/* The horizon line itself: a thin arc of light where the glow is brightest. */
+.hero-sky::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  /* Its crest sits just under the circuit, so the track rests on the
+     horizon instead of being cut by it. */
+  bottom: -74vw;
+  width: 150vw;
+  height: 80vw;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  border-top: 1px solid rgb(255 90 110 / 0.35);
+  box-shadow: 0 -30px 80px -20px rgb(255 30 60 / 0.25);
+}
+@media (max-width: 1023px) {
+  /* On a phone and tablet the horizon sits lower and narrower, behind the
+     buttons rather than behind a stage that is not there. */
+  .hero-sky {
+    background:
+      radial-gradient(ellipse 120% 45% at 50% 105%, rgb(200 16 46 / 0.3), transparent 70%),
+      radial-gradient(ellipse 90% 40% at 50% -5%, rgb(150 165 255 / 0.06), transparent 70%);
+  }
+  .hero-sky::after {
+    bottom: -150vw;
+    width: 260vw;
+    height: 170vw;
+  }
+}
+
+
+/* ─── The hero's primary button (DESIGN §7.2) ───────────────────────────────
+   `.btn-race` cut in two: the label, and the arrow in its own darker cell —
+   a pit board's split, not a capsule with an icon in it. On hover the arrow
+   slides and a band of light crosses the paint once, the way a light sweeps
+   a car at a reveal. */
+.cta-split {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    var(--shadow-race);
+}
+.cta-split-cell {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  background: rgb(0 0 0 / 0.18);
+  border-left: 1px solid rgb(255 255 255 / 0.16);
+  transition: background-color 200ms var(--ease-out-strong);
+}
+.cta-split:hover .cta-split-cell {
+  background: rgb(0 0 0 / 0.08);
+}
+.cta-split::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.26) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.cta-split:hover::after {
+  transform: translateX(120%);
+  transition: transform 750ms var(--ease-out-strong);
+}
+@media (prefers-reduced-motion: reduce) {
+  .cta-split:hover::after {
+    transition: none;
+    transform: translateX(-120%);
+  }
+}
+
+/* ─── The car reveal (components/home/HeroReveal.tsx, DESIGN §6.3) ─────────
+   A launch stage in four layers: a wall of red light in concentric arcs, a
+   turntable, the car, and pins. Motion is the reveal itself — the lights come
+   up once, a band of light sweeps the bodywork, the stage leans with the
+   pointer — and every bit of it is off under reduced motion. */
+.car-stage {
+  --mx: 0;
+  --my: 0;
+}
+
+.car-lean {
+  transform: translate3d(calc(var(--mx) * 8px), calc(var(--my) * 4px), 0);
+  transition: transform 900ms var(--ease-out-strong);
+}
+
+/* The lights come up, once. */
+.car-img {
+  animation: carLights 2400ms var(--ease-in-out-strong) both;
+}
+@keyframes carLights {
+  from {
+    filter: brightness(0.04);
+    transform: scale(1.015);
+  }
+  45% {
+    filter: brightness(0.5);
+  }
+}
+
+/* A band of light across the bodywork, masked to the car's own alpha. */
+.car-sweep {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 42%, rgb(255 255 255 / 0.28) 50%, transparent 58%);
+  background-size: 260% 100%;
+  background-position: 160% 0;
+  mix-blend-mode: screen;
+  -webkit-mask-image: var(--car);
+  mask-image: var(--car);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  animation: carSweep 8s var(--ease-in-out-strong) 2.1s infinite;
+}
+@keyframes carSweep {
+  0% { background-position: 160% 0; }
+  32%, 100% { background-position: -60% 0; }
+}
+
+/* The pins: a lit dot on the car, a hairline leader, the number. */
+.car-pin {
+  position: absolute;
+  width: 0;
+  height: 0;
+  animation: pinIn 700ms var(--ease-out-strong) both;
+  animation-delay: calc(1500ms + var(--pi, 0) * 180ms);
+}
+@keyframes pinIn {
+  from { opacity: 0; }
+}
+.car-pin-dot {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-race);
+  box-shadow: 0 0 0 4px rgb(255 30 60 / 0.22), 0 0 14px rgb(255 30 60 / 0.75);
+}
+.car-pin-line {
+  position: absolute;
+  left: -0.5px;
+  width: 1px;
+  height: 3.75rem;
+  animation: pinLine 600ms var(--ease-out-strong) both;
+  animation-delay: calc(1600ms + var(--pi, 0) * 180ms);
+}
+.car-pin--up .car-pin-line {
+  bottom: 0;
+  transform-origin: bottom;
+  background: linear-gradient(to top, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12));
+}
+.car-pin--down .car-pin-line {
+  top: 0;
+  transform-origin: top;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.12));
+}
+@keyframes pinLine {
+  from { transform: scaleY(0); }
+}
+.car-pin-text {
+  position: absolute;
+  animation: pinIn 600ms var(--ease-out-strong) both;
+  animation-delay: calc(1900ms + var(--pi, 0) * 180ms);
+}
+.car-pin--up .car-pin-text { bottom: 2.6rem; }
+.car-pin--down .car-pin-text { top: 2.6rem; }
+.car-pin--right .car-pin-text { left: 0.75rem; }
+.car-pin--left .car-pin-text { right: 0.75rem; text-align: right; }
+
+@media (min-width: 1024px) {
+  /* From `lg` up the car stands on the page itself: the site's black is the
+     floor, so the red horizon and its line go — only the cool wash from
+     above stays. */
+  .hero-sky {
+    background: radial-gradient(ellipse 60% 45% at 50% -5%, rgb(150 165 255 / 0.07), transparent 70%);
+  }
+  .hero-sky::after { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .car-lean { transition: none; }
+  .car-img,
+  .car-sweep,
+  .car-pin,
+  .car-pin-line,
+  .car-pin-text { animation: none; }
+  .car-sweep { display: none; }
 }

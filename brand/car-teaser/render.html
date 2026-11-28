@@ -1,0 +1,106 @@
+<!doctype html><html><body style="margin:0;background:transparent">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from "three";
+import { FBXLoader } from "three/addons/loaders/FBXLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
+const q = new URLSearchParams(location.search);
+const W = +q.get("w") || 2400, H = +q.get("h") || 1000;
+const EL = +(q.get("el") ?? 9), AZ = +(q.get("az") ?? 0), FOV = +(q.get("fov") ?? 18);
+const MODE = q.get("mode") || "teaser";
+RectAreaLightUniformsLib.init();
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setPixelRatio(1); r.setSize(W, H); r.setClearColor(0x000000, 0);
+r.toneMapping = q.get("tm") === "aces" ? THREE.ACESFilmicToneMapping : THREE.NeutralToneMapping; r.toneMappingExposure = +(q.get("exp") ?? 1);
+r.outputColorSpace = THREE.SRGBColorSpace;
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.VSMShadowMap;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(r);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = MODE === "lit" ? 0.5 : 0.12;
+
+const paint = new THREE.MeshPhysicalMaterial({ color: 0x0c0c0f, roughness: 0.32, metalness: 0.15, clearcoat: 0.8, clearcoatRoughness: 0.18 });
+const carbon = new THREE.MeshPhysicalMaterial({ color: 0x0a0a0c, roughness: 0.55, metalness: 0.1, clearcoat: 0.4, clearcoatRoughness: 0.4 });
+const rubber = new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.92, metalness: 0 });
+const band = new THREE.MeshStandardMaterial({ color: 0xc8102e, roughness: 0.55, emissive: 0x7a0a1c, emissiveIntensity: 0.35 });
+const metal = new THREE.MeshStandardMaterial({ color: 0x2a2b30, roughness: 0.35, metalness: 1 });
+const led = new THREE.MeshStandardMaterial({ color: 0xff1e3c, emissive: 0xff1e3c, emissiveIntensity: 4 });
+function pick(m) {
+  const n = (m.name || "").toLowerCase();
+  if (n.includes("powder coat")) return rubber; // the tyres
+  if (n.includes("rubber")) return metal; // the rims
+  if (n.includes("steel")) return metal;
+  if (n.includes("led") && m.color && m.color.r > 0.6 && m.color.g < 0.2) return led;
+  if (n.includes("carbon fiber - plain") || n.includes("fabric") || n.includes("bamboo")) return carbon;
+  return paint;
+}
+
+new FBXLoader().load("/model.fbx", (o) => {
+  o.traverse((m) => {
+    if (!m.isMesh) return;
+    m.material = Array.isArray(m.material) ? m.material.map(pick) : pick(m.material);
+    m.castShadow = true; m.receiveShadow = true;
+  });
+  // Z-up, length along Y → Y-up, length along Z (front at +Z), metres.
+  const g = new THREE.Group(); g.add(o); o.rotation.x = -Math.PI / 2;
+  let box = new THREE.Box3().setFromObject(g);
+  const s = 5.6 / box.getSize(new THREE.Vector3()).z; g.scale.setScalar(s);
+  box = new THREE.Box3().setFromObject(g);
+  const c = box.getCenter(new THREE.Vector3());
+  g.position.set(-c.x, -box.min.y, -c.z);
+  // Mirror mode: the same car flipped about the floor plane, seen by the same
+  // camera — a true planar reflection, composited under the car by crop.cjs.
+  const MIRROR = q.get("mirror") === "1";
+  const holder = new THREE.Group(); holder.add(g);
+  if (MIRROR) holder.scale.y = -1;
+  scene.add(holder);
+  box = new THREE.Box3().setFromObject(g);
+  const size = box.getSize(new THREE.Vector3());
+  if (MIRROR) { size.y = Math.abs(size.y); }
+
+  // Floor: catches the shadow only.
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: +(q.get("shadow") ?? 0.75) }));
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+  if (!MIRROR) scene.add(floor);
+
+  // Shadow caster: high, slightly in front — a soft pool under the car.
+  const sun = new THREE.DirectionalLight(0xffffff, MODE === "lit" ? 1.2 : 0.25);
+  sun.position.set(2.5, 8, 1.5); sun.castShadow = true;
+  sun.shadow.mapSize.set(4096, 4096); sun.shadow.radius = 14; sun.shadow.blurSamples = 25;
+  Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 1, far: 20 });
+  sun.shadow.bias = -0.0004;
+  scene.add(sun);
+
+  // Soft top light: a long box over the car, for the shoulder highlights.
+  const top = new THREE.RectAreaLight(0xffffff, +(q.get("top") ?? (MODE === "lit" ? 6 : 2.2)), 7, 1.6);
+  top.position.set(0.6, 3.2, 0); top.lookAt(0, 0, 0); scene.add(top);
+  // The red contre-jour: a wall of red light behind the car, and a red strip low in front.
+  const back = new THREE.RectAreaLight(0xff1e3c, +(q.get("rim") ?? 9), 9, 2.2);
+  back.position.set(-3.2, 1.4, 0); back.lookAt(0, 0.4, 0); scene.add(back);
+  const rim2 = new THREE.RectAreaLight(0xff1e3c, +(q.get("rim2") ?? 6), 9, 1.2);
+  rim2.position.set(-1.5, 4, 0); rim2.lookAt(0.8, 0, 0); scene.add(rim2);
+  const kick = new THREE.RectAreaLight(0xff2a44, +(q.get("kick") ?? 0.7), 8, 0.3);
+  kick.position.set(3, 0.25, 0); kick.lookAt(0, 0.35, 0); scene.add(kick);
+
+  if (MIRROR) {
+    // Lights flip with the car, so the reflection is lit as the car is.
+    for (const l of [sun, top, back, rim2, kick]) l.position.y *= -1;
+    top.lookAt(0, 0, 0); back.lookAt(0, -0.4, 0); rim2.lookAt(0.8, 0, 0); kick.lookAt(0, -0.35, 0);
+    r.shadowMap.enabled = false;
+  }
+  const cam = new THREE.PerspectiveCamera(FOV, W / H, 0.1, 100);
+  const target = new THREE.Vector3(0, size.y * 0.42, 0);
+  const dist = (size.z * 0.5) / Math.tan(THREE.MathUtils.degToRad(FOV) / 2) / (W / H) * (+(q.get("fill") ?? 1.12));
+  const e = THREE.MathUtils.degToRad(EL), a = THREE.MathUtils.degToRad(AZ);
+  cam.position.set(Math.cos(e) * Math.cos(a) * dist, target.y + Math.sin(e) * dist, Math.cos(e) * Math.sin(a) * dist);
+  cam.lookAt(target);
+  r.render(scene, cam);
+  // Where the floor line (the tyres' contact) lands on screen, for the fade.
+  const f = new THREE.Vector3(0, 0, 0).project(cam);
+  window.__floorY = Math.round((1 - (f.y + 1) / 2) * H);
+  window.__png = r.domElement.toDataURL("image/png");
+  window.__ready = true;
+}, undefined, (err) => { window.__err = String(err); });
+</script></body></html>

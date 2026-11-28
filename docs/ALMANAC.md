@@ -5,7 +5,7 @@
 > breaks. If you can only read one document, read this one.
 
 **Status:** live in production.
-**Last reviewed:** 2026-10-19 (`feat/f1-season`, after PR #92 — `/f1`, the real season's calendar, results and championship, outside the game; live on https://f1-duel.com).
+**Last reviewed:** 2026-11-28 (`feat/home-chapters` — the home page below the hero rebuilt into chapters with live mocks; `docs/DESIGN.md` §7.20, §8.3).
 **Maintenance rule:** this file must be updated in the same change that alters
 behaviour it describes — schema, scoring, jobs, routes, env vars, deployment,
 workflows. See [§14 Keeping this document true](#14-keeping-this-document-true).
@@ -1604,15 +1604,20 @@ lets `/join/<code>` survive a sign-up: you land back on the invite, not on
 
 ### 9.4 Page-by-page behaviour
 
-**`/`** — the hero is a two-column composition from `lg` up, and the next Grand
-Prix appears in exactly one of two places depending on width. `lib/nextRace.ts`
+**`/`** — the hero is a centred head over a stage from `lg` up (2026-11-28),
+and the next Grand Prix appears in exactly one of two places depending on
+width. `lib/nextRace.ts`
 is the single request-cached read both of them share, so they cannot disagree
 about which race is next.
 
-- **`lg` and up:** `HeroRaceCard` fills the right column — the circuit trace,
-  a rule, the race name, `MONZA · ROUND 13 · 11 CORNERS`, and the countdown as
-  a four-column lap board. The eyebrow above the headline is hidden here, so
-  the headline opens the page.
+- **`lg` and up:** the race line (round, race, ticking clock) over a centred
+  headline and the two buttons (the primary split, `.cta-split`), then
+  `HeroReveal` (components/home): a still of a blacked-out F1 car under red
+  light (`web/public/home/car-teaser*.webp`, rendered from a CC BY 4.0 model
+  by `brand/car-teaser/` — see its README to re-render; the 45 MB model is not
+  committed), with pins for the model's numbers fed by `lastRace` (`form`,
+  `field`). A pin whose data is missing is not drawn. The ground is
+  `.hero-sky`. `NextRaceLine` is hidden here.
 - **Below `lg`:** no circuit at all. It used to run in from the top-right
   corner (`HeroTraceBleed`, deleted 2026-08-27) where it landed behind the
   first line anyone reads, on a screen that was already carrying five blocks of
@@ -1650,58 +1655,42 @@ Commons diagram in `jobs/schematic_traces.json` until FP1 on 2 October. Re-run
 The glass chip that used to sit above the headline is gone. It was a box doing
 an eyebrow's job, and it pushed the headline a third of the way down the hero.
 
-Below the hero, **`LastRaceProof`** is the page's evidence: the model's ten
-picks at the last **scored** Grand Prix, the ten drivers who actually finished
-there, the outcome of each call (`✓` exact / `~` one off / `•` in the top 10 /
-`·` miss) and what it scored. The home page used to describe the game in three
-sections and never show it, so a visitor was asked to take the whole thing on
-trust before signing up. Three things about it:
+Below the hero, the page is **one sheet of chapters** (2026-11-28,
+`components/home/*`, DESIGN §7.20): an index, *Predict* (`PickBoardLive`),
+*The model* (`MatrixLive`), *The last race* (`CallChart` + the model's
+total), *Score* (`BoldCall`) and a closing call with the next race's countdown.
+Every mock is real markup over real rows. What a maintainer needs to know:
 
-- `loadLastRace()` is wrapped in React `cache`, because the hero's scroll cue
-  and the section both read it — and the cue must not point at a section that
-  isn't there. Before the first race of a season is scored, both render
-  nothing.
-- It is a **five-column CSS grid, not a table**, and deliberately: §9.6's rule
-  is that `overflow-x-auto` over a `min-w-[Nrem]` table is a column you have
-  decided nobody on a phone will read, and the column at risk here would have
-  been the points.
-- The **scroll cue** is the answer to the 40% of empty viewport that used to
-  sit under the hero buttons with nothing saying the page continued. It reads
-  `Last time out it scored 32 · 6 of 10 exact`, so the invitation to scroll is
-  itself a piece of evidence. `.rise-in-5` (280ms) was added for it.
+- **Data.** Two request-cached reads feed all of it: `loadLastRace()`
+  (`lib/lastRace.ts` — it lived in `LastRaceProof.tsx`, now deleted; each row
+  now carries the driver id for photos) and `latestMatrix()`. The board plays
+  `lastRace.official`; the call chart draws `lastRace.rows` (each row now
+  carries `actual`, where the model's pick really finished); `boldestCall()` in
+  `app/(site)/page.tsx` picks, among the ten official finishers, the lowest
+  model probability at their exact position — **only when the matrix is the
+  scored race's** (`matrix.race.round === lastRace.race.round`; during a race
+  weekend the latest matrix is the locked race, not the scored one) and only
+  at ×2 or more.
+- **Before the first scored race of a season** the board renders empty and
+  static, the last-race chapter (and so the index's "Proof" target, `#last-race`)
+  is absent, and *Score* is text only. Between seasons the matrix stage is
+  absent too and the closing call reads "Beat the model next season".
+- **Motion is home-page-only** and gated: `Reveal` hides under
+  `@media (scripting: enabled)`; the board's loop runs only while on screen (`lib/useInView.ts`); reduced motion gets every mock in
+  its finished state.
+- **The hero's scroll cue** now points at `#chapters` (the sheet) rather than
+  at `#last-race`, and from `lg` up just says *How the duel works* — the form
+  card beside the headline carries the average and best it used to quote.
+- **`lastRace.recent`** is the model's last four scored Sundays (round, name,
+  total, field summary), newest first, never past the last scored round. It
+  needs `round` from the season's races query.
+- **The page ends on `FinishCard`**, and `.home-sheet` fades into the ground
+  over its last 28rem so it never meets the footer in a seam.
+- `CountUp` takes a named format (`"int"` / `"points"`): passing a function
+  from the server page crashes the render ("Functions cannot be passed directly
+  to Client Components").
 
-It is also the page's one staged section, which is deliberate: it is the only
-real content on the page, and everything below it was deflated so that it reads
-as the culmination. It carries a `.checker-rule` inside the card's top edge —
-the *end of a race*, at half the height and half the rows of the footer's
-`.checker-edge`, which is the end of the site — and the model's total is printed
-at `text-5xl sm:text-6xl` mono tabular, as a timing tower would. It used to be
-18px, in the same line as its own label.
-
-**The two marketing sections below it were the site's concentration of
-generated shape, and they are rebuilt:**
-
-- **The game.** The three glass cards numbered `01 / 02 / 03` are an `<ol>` of
-  hanging numerals separated by hairlines (DESIGN §5.5), and the right column
-  is **`PickBoardShot`** — the pick board's own markup, server-rendered from
-  the real roster in the last Grand Prix's finishing order, caught at five
-  slots filled with the sixth open and lit, running past its column and
-  dissolving. It is not a screenshot and there is nothing to re-capture when
-  the editor changes. It reads `loadLastRace()`, so it costs no query of its
-  own; it is `aria-hidden` behind one `sr-only` sentence, because ten fake
-  controls announced as real controls is a lie with ten rows in it; and with no
-  scored race yet it renders empty, which is what the screen genuinely looks
-  like in March.
-- **The barème is not here any more.** Step 03 used to print the four rungs
-  (`ScoringScale`, deleted); it links to `/rules#scoring` instead, which held
-  the whole formula all along. A marketing page states the claim, the canonical
-  page holds the numbers, and only one of them gets to be canonical.
-- **The opponent.** "Under the hood" was four red bullet discs in front of four
-  sentences that were really key/value pairs. It is a `<dl>` spec sheet now —
-  mono label, sans value, hairline between — which is the shape `/rules` has
-  used all along.
-
-*The proof's tally and the hero's cue* (2026-09-06). The card's foot used to
+*The proof's tally and the hero's cue* (2026-09-06; the tally is now printed under the call chart). The card's foot used to
 say "2 of 10 on the nose" — true, and the one reading of a fair race that makes
 it sound like a bad one, since exact hits are rare by design. It now prints
 the tally largest circle first (`lib/duels.tally`): *7 of its 10 finished in
@@ -2113,9 +2102,9 @@ since the multiplier runs the other way, *the pale end is where the points
 are*. Rule and data become the same picture.
 
 **The home page reads the same matrix.** `latestMatrix()` used to live inside
-this page; it moved to `lib/latestMatrix.ts` when `components/ProbabilityShot.tsx`
-started cropping the same rows into the home page's opponent section, replacing
-a card that listed the model's libraries. Two callers, one query: `cache()`
+this page; it moved to `lib/latestMatrix.ts` when the home page started drawing the same
+rows (now `components/home/MatrixLive.tsx`, the whole 10 × 10, filling in on
+arrival). Two callers, one query: `cache()`
 collapses them for the request, like `nextRace()` and `getOwnProfile()`. The
 crop is `aria-hidden` behind an `sr-only` sentence and links here for the
 readable cut; with no matrix it renders nothing and the section collapses to a
@@ -2407,15 +2396,15 @@ Shared classes: `.glass-card` (the card surface), `.glass-chip` (blurred pill),
 `.hero-outline` (the hero's second line, stroked and unfilled — one use),
 `.page-glow` (the single red source on `/login` and `/welcome`),
 `.pressable` (everything clickable answers a press with `scale(.97)`),
-`.hero-grid` (hero background — the aurora that sat beside it is gone, see
-below), `.cover-grid` (the same trame over
+`.hero-sky` (the hero's ground since 2026-11-28 — the horizon light; the
+72px `.hero-grid` it replaced and the aurora before that are gone), `.cover-grid` (the same trame over
 the profile cover, masked to fade out at the bottom), `.checker-edge`
 (checkered footer separator — the end of the *site*), `.checker-rule` (the
 quieter cut of the same flag, inside the last-race card's top edge — the end of
 a *race*; half the height, half the rows, dimmer, and the two must not be
-confused), `.shot-fade-x` / `.shot-fade-y` (the two nested masks that let
-`PickBoardShot` run past its column and dissolve — nested rather than
-`mask-composite`, which still wants a prefixed keyword in Safari),
+confused), `.home-sheet` / `.stage` / `.reveal` / `.slot-drop` / `.mx-*` / `.bold-*`
+(the home page's chapters, DESIGN §7.20 — the reveal's hidden state is under
+`@media (scripting: enabled)`),
 `.rise-in` (staggered hero entrance), `.spinner`
 (the one busy indicator), `.start-lights` / `.sl-*` (the gantry),
 `.sheet-backdrop` / `.sheet-panel` (the driver picker on mobile, and the
@@ -2566,7 +2555,7 @@ page rather than one:
   on `z-[100]` before this.
 - **A skip link** (C-4), first in the DOM of every page, pointing at
   `#content` — the `(site)` layout wrapper and `/login`'s `<main>`.
-- **No skeletons** (C-5) and **no scroll reveals** (C-6): both arbitrated in
+- **No skeletons** (C-5) and **no scroll reveals** (C-6 — reversed for the home page only on 2026-11-28, DESIGN §8.3): both arbitrated in
   favour of what the charte already said, and written down as decisions in
   `DESIGN.md` §7.7 and §8.3 so they are not silently "fixed" later.
 - **One palette for everything drawn outside the DOM** (C-7). `lib/palette.ts`

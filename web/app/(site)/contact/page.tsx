@@ -269,6 +269,38 @@ export default function ContactPage() {
             the calibration that turns its forecast into a duel entry is the
             project&apos;s own.
           </p>
+          {/* CC BY 4.0 asks for the title, the author, the source, the
+              licence and a note that it was changed — all five are here. */}
+          <p>
+            The car on the home page is rendered from{" "}
+            <a
+              href="https://sketchfab.com/3d-models/2027-formula-1-car-900b2d93db1b4fd7bfce436067e25287"
+              target="_blank"
+              rel="noreferrer"
+              className="underline"
+            >
+              &ldquo;2027 Formula 1 Car&rdquo;
+            </a>{" "}
+            by{" "}
+            <a
+              href="https://sketchfab.com/abuhossain844"
+              target="_blank"
+              rel="noreferrer"
+              className="underline"
+            >
+              Abu Saif
+            </a>
+            , licensed under{" "}
+            <a
+              href="https://creativecommons.org/licenses/by/4.0/"
+              target="_blank"
+              rel="noreferrer"
+              className="underline"
+            >
+              CC BY 4.0
+            </a>
+            . Its materials and lighting were changed for the render.
+          </p>
           <p className="text-ink-mute">
             F1 Duel is an unofficial fan project, not associated with Formula 1,
             the FIA or any team. &ldquo;F1&rdquo; and &ldquo;Formula 1&rdquo;

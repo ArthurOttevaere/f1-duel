@@ -19,7 +19,7 @@ const MAX_ASPECT = 0.75;
  * A circuit, drawn as one closed hairline.
  *
  * The drawing and nothing else — no caption, no facts, no clock. Those belong
- * to whatever is showing the circuit (`HeroRaceCard` today), because the same
+ * to whatever is showing the circuit (`FinishCard` today), because the same
  * shape will want a different legend on a race page than it does in a hero.
  *
  * This is the hero's ornament, and it replaced two blurred radial gradients.

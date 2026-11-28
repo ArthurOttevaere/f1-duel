@@ -26,3 +26,8 @@ drawing code is the source.
 
 **Why files at all:** a story background is picked from a camera roll. There is
 no browser in that moment to render one.
+
+## `car-teaser/`
+
+The render rig for the home hero's car — see its own README. The source
+model is CC BY 4.0 and is not committed.
