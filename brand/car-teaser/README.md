@@ -18,12 +18,22 @@ rims, the red LED left lit as the rain light. The model has no textures, so
 there is no livery and no mark to hide. Light: a wall of red behind
 (`rim`), a red light above (`rim2`), a soft white top light (`top`), a faint
 red kick low in front (`kick`), and a soft-shadow sun onto a shadow-only floor
-— the background is transparent, the page draws the wall.
+— the background is transparent. The `mirror=1` mode (the car mirrored in 3D)
+was tried for the reflection and dropped: at this camera height and opacity
+the flip is indistinguishable and far simpler. If the crop's aspect ratio
+changes, update `RATIO` in `HeroReveal.tsx` and the pins' positions.
+
+Two passes with identical framing — the car with its floor shadow, and the
+car alone (`shadow=0`) for the reflection — then `crop.cjs` flips the car-only
+pass about the tyres' contact line, fades it (32% → 0 over 260px), blurs it a
+little, puts the car over it, trims and writes both WebP sizes. The site's
+black is the floor; nothing else is drawn under the car.
 
 ```bash
 npm install
-CAR_MODEL=~/Downloads/source/333.fbx node render.mjs '{"final":{"w":"2800","h":"1150","el":"11","kick":"0.35","rim":"4.5","rim2":"1.2","top":"1.6","fill":"1.06","shadow":"0.85"}}'
-node crop.cjs   # trims to the car + shadow, writes both WebP sizes
+P='"w":"2800","h":"1400","el":"11","kick":"0.35","rim":"4.5","rim2":"1.2","top":"1.6","fill":"1.06"'
+CAR_MODEL=~/Downloads/source/333.fbx node render.mjs "{\"final\":{$P,\"shadow\":\"0.85\"},\"caronly\":{$P,\"shadow\":\"0\"}}"
+node crop.cjs   # composites the reflection, trims, writes both WebP sizes
 cp car-teaser.webp car-teaser-1200.webp ../../web/public/home/
 ```
 

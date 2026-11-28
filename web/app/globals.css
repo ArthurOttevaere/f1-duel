@@ -1103,36 +1103,6 @@ figcaption {
   --my: 0;
 }
 
-/* Two sets of rings that interfere, like an LED wall at a launch, washed in
-   the race red and faded out at every edge. */
-.car-wall {
-  position: absolute;
-  inset: -4rem -8% 0;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 50% 55% at 50% 58%, rgb(200 16 46 / 0.5), rgb(200 16 46 / 0.12) 55%, transparent 75%),
-    repeating-radial-gradient(circle at 34% 60%, rgb(255 30 60 / 0.1) 0 3.2rem, rgb(255 30 60 / 0.02) 3.2rem 6.4rem),
-    repeating-radial-gradient(circle at 66% 60%, rgb(255 30 60 / 0.1) 0 3.2rem, rgb(255 30 60 / 0.02) 3.2rem 6.4rem);
-  -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 56%, #000 30%, transparent 74%);
-  mask-image: radial-gradient(ellipse 58% 62% at 50% 56%, #000 30%, transparent 74%);
-  transform: translate3d(calc(var(--mx) * -22px), calc(var(--my) * -10px), 0);
-  transition: transform 900ms var(--ease-out-strong);
-}
-
-/* The turntable: a dark disc seen at a low angle, its rim catching the light. */
-.car-floor {
-  position: absolute;
-  left: -7%;
-  right: -7%;
-  bottom: -13%;
-  height: 38%;
-  border-radius: 50%;
-  background: radial-gradient(ellipse 50% 50% at 50% 45%, rgb(255 40 60 / 0.16), rgb(18 6 10 / 0.92) 58%, rgb(10 4 7 / 0.9) 70%);
-  box-shadow:
-    inset 0 1px 0 rgb(255 90 110 / 0.35),
-    0 30px 60px -20px rgb(0 0 0 / 0.8);
-}
-
 .car-lean {
   transform: translate3d(calc(var(--mx) * 8px), calc(var(--my) * 4px), 0);
   transition: transform 900ms var(--ease-out-strong);
@@ -1225,12 +1195,16 @@ figcaption {
 .car-pin--left .car-pin-text { right: 0.75rem; text-align: right; }
 
 @media (min-width: 1024px) {
-  /* The turntable is the horizon from `lg` up. */
+  /* From `lg` up the car stands on the page itself: the site's black is the
+     floor, so the red horizon and its line go — only the cool wash from
+     above stays. */
+  .hero-sky {
+    background: radial-gradient(ellipse 60% 45% at 50% -5%, rgb(150 165 255 / 0.07), transparent 70%);
+  }
   .hero-sky::after { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .car-wall,
   .car-lean { transition: none; }
   .car-img,
   .car-sweep,

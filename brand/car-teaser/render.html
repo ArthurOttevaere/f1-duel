@@ -50,13 +50,20 @@ new FBXLoader().load("/model.fbx", (o) => {
   box = new THREE.Box3().setFromObject(g);
   const c = box.getCenter(new THREE.Vector3());
   g.position.set(-c.x, -box.min.y, -c.z);
-  scene.add(g);
+  // Mirror mode: the same car flipped about the floor plane, seen by the same
+  // camera — a true planar reflection, composited under the car by crop.cjs.
+  const MIRROR = q.get("mirror") === "1";
+  const holder = new THREE.Group(); holder.add(g);
+  if (MIRROR) holder.scale.y = -1;
+  scene.add(holder);
   box = new THREE.Box3().setFromObject(g);
   const size = box.getSize(new THREE.Vector3());
+  if (MIRROR) { size.y = Math.abs(size.y); }
 
   // Floor: catches the shadow only.
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: +(q.get("shadow") ?? 0.75) }));
-  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+  floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true;
+  if (!MIRROR) scene.add(floor);
 
   // Shadow caster: high, slightly in front — a soft pool under the car.
   const sun = new THREE.DirectionalLight(0xffffff, MODE === "lit" ? 1.2 : 0.25);
@@ -77,6 +84,12 @@ new FBXLoader().load("/model.fbx", (o) => {
   const kick = new THREE.RectAreaLight(0xff2a44, +(q.get("kick") ?? 0.7), 8, 0.3);
   kick.position.set(3, 0.25, 0); kick.lookAt(0, 0.35, 0); scene.add(kick);
 
+  if (MIRROR) {
+    // Lights flip with the car, so the reflection is lit as the car is.
+    for (const l of [sun, top, back, rim2, kick]) l.position.y *= -1;
+    top.lookAt(0, 0, 0); back.lookAt(0, -0.4, 0); rim2.lookAt(0.8, 0, 0); kick.lookAt(0, -0.35, 0);
+    r.shadowMap.enabled = false;
+  }
   const cam = new THREE.PerspectiveCamera(FOV, W / H, 0.1, 100);
   const target = new THREE.Vector3(0, size.y * 0.42, 0);
   const dist = (size.z * 0.5) / Math.tan(THREE.MathUtils.degToRad(FOV) / 2) / (W / H) * (+(q.get("fill") ?? 1.12));
@@ -84,6 +97,9 @@ new FBXLoader().load("/model.fbx", (o) => {
   cam.position.set(Math.cos(e) * Math.cos(a) * dist, target.y + Math.sin(e) * dist, Math.cos(e) * Math.sin(a) * dist);
   cam.lookAt(target);
   r.render(scene, cam);
+  // Where the floor line (the tyres' contact) lands on screen, for the fade.
+  const f = new THREE.Vector3(0, 0, 0).project(cam);
+  window.__floorY = Math.round((1 - (f.y + 1) / 2) * H);
   window.__png = r.domElement.toDataURL("image/png");
   window.__ready = true;
 }, undefined, (err) => { window.__err = String(err); });

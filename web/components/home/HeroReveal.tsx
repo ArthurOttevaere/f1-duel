@@ -16,13 +16,18 @@ import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
  * It replaced `HeroStage` (the circuit with four cards in orbit), which the
  * user did not want: "le circuit en 2D posé avec des trucs autour".
  *
+ * **The site's black is the floor.** No wall, no turntable, no halo behind
+ * it (all tried, all refused: "un rond noir qui flotte"). The render carries
+ * its own soft shadow and a faint reflection of the car's red edges, baked
+ * in by `brand/car-teaser/crop.cjs`, fading out a few centimetres below the
+ * tyres — so the page itself reads as a glossy floor.
+ *
  * What moves, and what each motion means:
  * - **the lights come up** once — the car arrives dark and is lit, the
  *   reveal itself;
  * - **a band of light sweeps the bodywork** every eight seconds, masked to
  *   the car's own alpha, so it can only ever cross the car;
- * - **the car and the wall lean** a few pixels with the pointer, the wall
- *   further than the car, for depth;
+ * - **the car leans** a few pixels with the pointer;
  * - **the callouts** — the opponent's numbers, pinned to the car like an
  *   engineering reveal — draw themselves in after the lights.
  *
@@ -45,7 +50,7 @@ export type Callout = {
 const SRC = "/home/car-teaser.webp";
 const SRC_SM = "/home/car-teaser-1200.webp";
 /** The render's aspect ratio, so the box exists before the image arrives. */
-const RATIO = "2778 / 743";
+const RATIO = "2750 / 932";
 
 export default function HeroReveal({
   callouts,
@@ -78,13 +83,10 @@ export default function HeroReveal({
   }, []);
 
   return (
-    <div ref={stage} className="car-stage relative mx-auto w-[min(80rem,100%)] pt-20 pb-24">
-      {/* The wall of light behind, and the turntable the car stands on. */}
-      <div aria-hidden className="car-wall" />
+    <div ref={stage} className="car-stage relative mx-auto w-[min(80rem,100%)] pt-36 pb-16">
 
       <figure className="car-lean relative mx-auto w-[min(68rem,92%)]">
         <div className="car-box relative" style={{ aspectRatio: RATIO }}>
-          <div aria-hidden className="car-floor" />
           {/* A <picture> so the image is only fetched where it is drawn:
               below `lg` the stage is `display: none`, and a hidden <img> is
               still downloaded. Under `lg` the fallback is an empty pixel. */}
@@ -98,7 +100,7 @@ export default function HeroReveal({
               src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="
               alt="A Formula 1 car in profile, blacked out and lit in red, before its reveal"
               width={2400}
-              height={642}
+              height={813}
               fetchPriority="high"
               decoding="async"
               className="car-img absolute inset-0 h-full w-full"
@@ -111,7 +113,7 @@ export default function HeroReveal({
             <Pin key={i} c={c} i={i} />
           ))}
         </div>
-        <figcaption className="car-caption mt-24 text-center font-mono text-[0.65rem] tracking-[0.22em] text-ink-mute uppercase">
+        <figcaption className="car-caption mt-6 text-center font-mono text-[0.65rem] tracking-[0.22em] text-ink-mute uppercase">
           {caption}
         </figcaption>
       </figure>

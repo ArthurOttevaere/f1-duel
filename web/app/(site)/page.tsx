@@ -181,12 +181,12 @@ export default async function Home() {
 
         {/* The car, under the lights (DESIGN §6.3). From `lg` up only: the
             phone hero is the composition chosen in August. */}
-        <div className="relative mt-6 hidden lg:block">
+        <div className="relative mt-8 hidden lg:block">
           <HeroReveal
             callouts={[
               {
-                x: 56,
-                y: 6,
+                x: 55,
+                y: 4,
                 dir: "up",
                 side: "left",
                 value: "10,000",
@@ -195,8 +195,8 @@ export default async function Home() {
               ...(lastRace?.form
                 ? [
                     {
-                      x: 88,
-                      y: 11,
+                      x: 87,
+                      y: 9,
                       dir: "up" as const,
                       side: "left" as const,
                       value: `${formatPoints(Number(lastRace.form.average.toFixed(1)))} pts`,
@@ -207,8 +207,8 @@ export default async function Home() {
                   ]
                 : []),
               {
-                x: 6,
-                y: 78,
+                x: 4.5,
+                y: 62,
                 dir: "down",
                 side: "right",
                 value: "8 seasons",
@@ -218,7 +218,7 @@ export default async function Home() {
                 ? [
                     {
                       x: 47,
-                      y: 84,
+                      y: 66,
                       dir: "down" as const,
                       side: "right" as const,
                       value: `${lastRace.field.beat} of ${lastRace.field.players}`,

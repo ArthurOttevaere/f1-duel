@@ -14,6 +14,7 @@ for (const [name, params] of Object.entries(shots)) {
   const err = await p.evaluate(() => window.__err);
   if (err) { console.log(name, err); continue; }
   const d = await p.evaluate(() => window.__png);
+  console.log(name, "floorY", await p.evaluate(() => window.__floorY));
   fs.writeFileSync(`${name}.png`, Buffer.from(d.split(",")[1], "base64"));
   // preview over the site's ground
   const flat = await sharp({ create: { width: w, height: h, channels: 4, background: "#16080c" } })

@@ -746,14 +746,20 @@ being "le circuit en 2D posé avec des trucs autour". What shipped:
   rendered from a real 3D model** ("2027 Formula 1 Car", Abu Saif, CC BY 4.0,
   credited on `/contact`): every material replaced by glossy black, matte
   tyres, the rain light left lit, a wall of red light behind it, a soft-shadow
-  floor. The model has no textures, so there is no livery and no mark to hide
+  floor and a faint reflection. The model has no textures, so there is no livery and no mark to hide
   — the teaser is a choice of light, not a blur over a logo. 94 KB at 2400px,
   40 KB at 1200px, WebP with alpha; the rig that makes it is
   `brand/car-teaser/`. The site never loads the model.
-- **The stage around it:** `.car-wall`, two sets of concentric red rings that
-  interfere like an LED wall at a launch, faded out at every edge;
-  `.car-floor`, a turntable seen at a low angle whose rim catches the light
-  (from `lg` up it replaces `.hero-sky`'s horizon line, which is hidden).
+- **The site's black is the floor.** No wall, no turntable, no halo behind
+  the car: a ring wall (`.car-wall`) and a turntable disc (`.car-floor`) were
+  tried and refused the same day — "on dirait qu'elle est sur un rond noir
+  qui flotte". The render carries its own soft shadow and a **faint
+  reflection** of the car's red edges, baked in by `brand/car-teaser/crop.cjs`
+  (the car-only pass flipped about the tyres' contact line, 32% at the line,
+  fading out over 260px, 2.5px of blur — a satin floor, not a mirror). From
+  `lg` up `.hero-sky` drops its red horizon and keeps only the cool wash from
+  above. The car sits 9rem under the buttons, so the head and the picture
+  are two things, not one crowded block.
 - **Pins, not cards.** The opponent's numbers are pinned to the car like an
   engineering reveal — a lit red dot on a part, a hairline leader, a number
   in display type over a mono label: *10,000 race simulations a Grand Prix*
@@ -765,9 +771,9 @@ being "le circuit en 2D posé avec des trucs autour". What shipped:
 - **Motion is the reveal:** the lights come up once (`.car-img`, from 4%
   brightness, 2.4s); a band of light sweeps the bodywork every eight seconds
   (`.car-sweep`, a gradient **masked to the render's own alpha**, so it can
-  only ever cross the car); the wall and the car lean a few pixels with the
-  pointer, the wall further (`--mx/--my` written to CSS, no re-render); the
-  pins draw in after the lights. Reduced motion: none of it, the car lit.
+  only ever cross the car and its reflection); the car leans a few pixels
+  with the pointer (`--mx/--my` written to CSS, no re-render); the pins draw
+  in after the lights. Reduced motion: none of it, the car lit.
 - **The ground is `.hero-sky`**, replacing the grid and the blurred ghost
   circuit: a red horizon from below, a cooler wash from above.
 
@@ -1845,7 +1851,8 @@ fraction of the cost. A new large blur or wide shadow needs a matching entry in
 that block.
 
 The home page's (2026-11-28): the hero's car stage is `lg`-only, so a phone
-never paints it, and it has no blur at all — the wall is gradients, the
+never paints it (and through `<picture>` never downloads it), and it has no
+blur at all — the reflection's softness is baked into the image, the
 lights-up is a one-off `filter: brightness` on one image; `.hero-sky` is gradients, no filter;
 `.finish-ghost` does reach a phone, and drops to 8px blur and 12% there.
 
@@ -2266,6 +2273,6 @@ Layout      w-[min(64rem,calc(100%-2rem))]      default container
 | `web/components/ProbabilityGrid.tsx` | The probability bands and the one reading of the matrix. |
 | `web/components/Wordmark.tsx` | The site's name, every appearance of it. |
 | `web/components/CircuitTrace.tsx` | One circuit, drawn, and the hover marker. Client, for the pointer. |
-| `web/components/home/HeroReveal.tsx` | The hero's picture from `lg`: the rendered car, its wall, turntable, sweep and pins. |
+| `web/components/home/HeroReveal.tsx` | The hero's picture from `lg`: the rendered car on the page's own black, its sweep and pins. |
 | `web/components/NextRaceLine.tsx` | The hero's eyebrow, and the phone's clock. |
 | `web/lib/circuits.ts` | **Generated.** Circuit geometry — rebuild with `jobs/build_circuit_traces.py`, never edit. |
