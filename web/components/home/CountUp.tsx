@@ -6,7 +6,9 @@ import { useInView, usePrefersReducedMotion } from "@/lib/useInView";
 
 /** Named rather than passed: a server page cannot hand a function to a client component. */
 const FORMATS = {
-  int: (n: number) => Math.round(n).toLocaleString("en-GB"),
+  // Grouped by hand, not `toLocaleString`: the server and Safari must print
+  // the same characters while this hydrates (lib/dates.ts says why).
+  int: (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","),
   // Halves survive: a total can land on .5, and the last frame is exact.
   points: (n: number) => formatPoints(Math.round(n * 2) / 2),
 };

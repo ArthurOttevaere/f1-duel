@@ -2136,6 +2136,14 @@ Formatting lives in `lib/format.ts` and nowhere else:
 - `pos(n)` → `P4`. Positions are always written this way, never "4th".
 - Probabilities are whole percentages. Multipliers are `×1.5`, with the multiplication sign, never `x1.5`.
 
+**Dates and times live in `lib/dates.ts`** (2026-11-28), and the site spells
+them itself: `16:00`, `Sun 29 Nov`, `Sun 29 Nov at 16:00`, `29 Nov`,
+`14 Mar 2026`, `29 November`, `March 2026`, and short months are three letters
+— `Sep`, never `Sept`. `Intl` is only asked for the numbers in a zone. Never
+`toLocaleDateString` / `toLocaleTimeString` / `Intl…format()` for words: each
+engine's CLDR spells them differently, and a string rendered on the server and
+hydrated in Safari then mismatches (React #418).
+
 ### 13.4 Domain language
 
 "Grand Prix" not "race" in prose (a *round* is the numbered one). "The model",

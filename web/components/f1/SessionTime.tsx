@@ -1,6 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { dateParts, fmtDay, fmtDayTime, fmtTime, monthShort } from "@/lib/dates";
 
 /**
  * Session times, in the reader's zone or the circuit's.
@@ -20,6 +21,11 @@ import { useSyncExternalStore } from "react";
  * Before hydration there is no zone to format in. The server prints the UTC
  * string *invisibly* rather than a placeholder of a different length, so the
  * row does not shift when the real value lands.
+ *
+ * The words come from `lib/dates.ts`, not from `Intl`: the UTC string is
+ * rendered twice — on the server, and again by the browser while it hydrates —
+ * and Node and Safari spell the same instant differently (`Sept` / `Sep`, a
+ * bare time / "at 16:00"). That was React #418 on `/game` and `/f1`.
  */
 
 export type TimeMode = "local" | "track";
@@ -67,26 +73,14 @@ function zoneFor(mode: TimeMode, track: string | null): string | undefined {
   return mode === "track" ? (track ?? "UTC") : undefined;
 }
 
-const FORMATS = {
-  time: { hour: "2-digit", minute: "2-digit" },
-  day: { weekday: "short", day: "numeric", month: "short" },
-  dayTime: {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  },
-} as const satisfies Record<string, Intl.DateTimeFormatOptions>;
+const FORMATS = { time: fmtTime, day: fmtDay, dayTime: fmtDayTime } as const;
 
 function format(
   iso: string,
   show: keyof typeof FORMATS,
   timeZone: string | undefined,
 ): string {
-  return new Intl.DateTimeFormat("en-GB", { ...FORMATS[show], timeZone })
-    .format(new Date(iso))
-    .replace(",", "");
+  return FORMATS[show](dateParts(iso, timeZone));
 }
 
 /**
@@ -167,15 +161,8 @@ export function DateRange({
   const mode = useMode();
   const tz = mode === null ? "UTC" : zoneFor(mode, zone);
   const part = (iso: string) => {
-    const f = new Intl.DateTimeFormat("en-GB", {
-      day: "numeric",
-      month: "short",
-      timeZone: tz,
-    }).formatToParts(new Date(iso));
-    return {
-      day: f.find((p) => p.type === "day")?.value ?? "",
-      month: f.find((p) => p.type === "month")?.value ?? "",
-    };
+    const d = dateParts(iso, tz);
+    return { day: String(d.day), month: monthShort(d) };
   };
   const a = part(from);
   const b = part(to);
