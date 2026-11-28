@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { CONTACT_EMAIL } from "@/lib/constants";
+import PageHead from "@/components/PageHead";
 
 export const metadata = {
   title: "Privacy",
@@ -14,19 +15,20 @@ export const metadata = {
  */
 export default function PrivacyPage() {
   return (
-    <main className="mx-auto w-[min(48rem,calc(100%-2rem))] flex-1 pt-28 pb-8">
-      <p className="font-mono text-xs tracking-[0.2em] text-race uppercase">
-        Privacy
-      </p>
-      <h1 className="display mt-3 text-4xl font-extrabold tracking-tight">
-        What we know about you
-      </h1>
-      <p className="mt-4 text-lg leading-relaxed text-ink-dim">
-        F1 Duel is a personal fan project, not a company. It still handles your
-        personal data, so here is the whole of it in plain language.
-      </p>
+    <main className="flex-1">
+      <PageHead
+        kicker="Privacy"
+        meta="Plain language · the whole of it"
+        title="What we know about you"
+        lede="F1 Duel is a personal fan project, not a company. It still handles your personal data, so here is the whole of it in plain language."
+        width="48rem"
+      />
 
-      <div className="mt-12 flex flex-col gap-10 text-sm leading-relaxed text-ink-dim">
+      {/* No reveals here: this is a notice, and a notice is read, not staged
+          (§8.3). The sheet is the only material change. */}
+      <div className="sheet">
+        <div className="mx-auto w-[min(48rem,calc(100%-2rem))] pt-14 pb-16 sm:pt-16">
+      <div className="flex flex-col gap-12 text-sm leading-relaxed text-ink-dim">
         <section>
           <h2 className="display text-2xl font-extrabold tracking-tight text-ink">
             What we collect
@@ -184,6 +186,8 @@ export default function PrivacyPage() {
         </Link>
         .
       </p>
+        </div>
+      </div>
     </main>
   );
 }

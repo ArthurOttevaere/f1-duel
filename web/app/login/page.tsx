@@ -171,7 +171,7 @@ export default function LoginPage() {
         <Wordmark />
       </Link>
 
-      <div className="glass-card w-full max-w-sm p-6 sm:p-8">
+      <div className="stage stage--top-left rise-in w-full max-w-sm p-6! sm:p-8!">
         {sent ? (
           <div className="text-center">
             <p className="text-3xl">📬</p>

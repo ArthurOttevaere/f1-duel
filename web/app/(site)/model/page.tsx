@@ -1,10 +1,14 @@
-import Link from "next/link";
 import { LIVE_MODEL_URL } from "@/lib/constants";
 import { formatRaceDate } from "@/lib/format";
 import { latestMatrix, GRID_POSITIONS } from "@/lib/latestMatrix";
 import ProbabilityGrid from "@/components/ProbabilityGrid";
 import ModelPipeline from "@/components/ModelPipeline";
 import CalibrationRecord from "@/components/CalibrationRecord";
+import PageHead, { SectionHead } from "@/components/PageHead";
+import Reveal from "@/components/home/Reveal";
+import FinishCard from "@/components/home/FinishCard";
+import { circuitTrace } from "@/lib/circuits";
+import { nextRace } from "@/lib/nextRace";
 
 export const metadata = {
   title: "The model",
@@ -24,56 +28,59 @@ const FEATURE_GROUPS = [
 ];
 
 export default async function ModelPage() {
-  const matrix = await latestMatrix();
+  const [matrix, race] = await Promise.all([latestMatrix(), nextRace()]);
+  const trace = circuitTrace(race?.circuit);
 
   return (
-    <main className="mx-auto w-[min(64rem,calc(100%-2rem))] flex-1 pt-28 pb-8">
-      {/* ── Intro ── */}
-        <section className="relative overflow-hidden">
-          <p className="font-mono text-xs tracking-[0.2em] text-race uppercase">
-            The opponent
-          </p>
-          <h1 className="display mt-3 max-w-2xl text-4xl font-extrabold tracking-tight sm:text-5xl">
-            The machine you&apos;re racing
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg leading-relaxed text-ink-dim">
-            Every Grand Prix you go head-to-head with a machine-learning model
-            trained on eight seasons of Formula 1. It isn&apos;t a gimmick — it&apos;s
-            a real forecasting pipeline, deliberately calibrated so the duel is
-            winnable by good play, not luck.
-          </p>
+    <main className="flex-1">
+      {/* The page head (DESIGN §7.21) — centred: this page explains. */}
+      <PageHead
+        kicker="The opponent"
+        meta="8 seasons · 10,000 runs a race"
+        title="The machine you're racing"
+        lede="Every Grand Prix you go head-to-head with a machine-learning model trained on eight seasons of Formula 1. It isn't a gimmick — it's a real forecasting pipeline, calibrated so the duel is winnable by good play, not luck."
+      >
+        {matrix && (
+          <a
+            href="#matrix"
+            className="pressable btn-race cta-split group"
+          >
+            <span className="px-7 py-3.5 text-sm font-semibold">See its last race</span>
+            <span aria-hidden className="cta-split-cell">
+              <svg viewBox="0 0 16 16" className="size-4 transition-transform group-hover:translate-y-0.5">
+                <path d="M8 3v9m0 0 4-4m-4 4-4-4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+          </a>
+        )}
+        {LIVE_MODEL_URL && (
+          <a
+            href={LIVE_MODEL_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="pressable glass-chip rounded-control px-6 py-3.5 text-sm font-semibold text-ink transition-colors hover:border-line-hi"
+          >
+            Open the live platform ↗
+          </a>
+        )}
+      </PageHead>
 
-          {LIVE_MODEL_URL && (
-            <a
-              href={LIVE_MODEL_URL}
-              target="_blank"
-              rel="noreferrer"
-              className="pressable mt-8 inline-block btn-race px-6 py-3 text-sm font-semibold"
-            >
-              Open the live prediction platform ↗
-            </a>
-          )}
-        </section>
-
+      {/* Everything else on the sheet, sections arriving as they are reached
+          (§8.3 — the pages that explain reveal; the pages you work in do not). */}
+      <div className="sheet">
+        <div className="mx-auto flex w-[min(64rem,calc(100%-2rem))] flex-col gap-28 pt-20 pb-16 sm:gap-32 sm:pt-24">
         {/* ── The matrix ──────────────────────────────────────────────────
             The page used to describe a 10,000-run simulation and show none of
             it. This is that simulation's actual output, for the last race the
             model played. */}
         {matrix && (
-          <section className="mt-16">
-            <div className="flex flex-wrap items-end justify-between gap-3">
-              <div>
-                <h2 className="display text-2xl font-extrabold tracking-tight">
-                  What it thought of {matrix.race.name}
-                </h2>
-                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-dim">
-                  Ten thousand simulated races, reduced to one number per driver
-                  per position: how often they finished there. This is the
-                  matrix the whole game runs on — the model plays the top 10
-                  that maximises its own expected score from it, and your rarity
-                  multiplier is read straight out of it.
-                </p>
-              </div>
+          <Reveal as="section" id="matrix" className="scroll-mt-24">
+            <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+              <SectionHead
+                kicker="The matrix"
+                title={<>What it thought of the {matrix.race.name}</>}
+                lede="Ten thousand simulated races, reduced to one number per driver per position: how often they finished there. The model plays the top 10 that maximises its own expected score from it, and your rarity multiplier is read straight out of it."
+              />
               <p className="font-mono text-xs whitespace-nowrap text-ink-mute">
                 Round {matrix.race.round} ·{" "}
                 {matrix.entry.pre_quali ? "pre-quali" : "post-quali"} ·{" "}
@@ -81,37 +88,37 @@ export default async function ModelPage() {
               </p>
             </div>
 
-            <div className="mt-6">
+            {/* The grid draws its own panel — a stage around it would be a
+                card in a card. */}
+            <div className="mt-10">
               <ProbabilityGrid
                 drivers={matrix.drivers}
                 positions={GRID_POSITIONS}
                 modelOrder={matrix.entry.predicted_order}
               />
             </div>
-          </section>
+          </Reveal>
         )}
 
         {/* ── Pipeline (M-1) ── */}
-        <section className="mt-16">
-          <h2 className="display text-2xl font-extrabold tracking-tight">How it predicts</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-dim">
-            Eight seasons in, one top 10 out. Everything in between is
-            narrowing.
-          </p>
+        <Reveal as="section">
+          <SectionHead
+            kicker="The pipeline"
+            title="How it predicts"
+            lede="Eight seasons in, one top 10 out. Everything in between is narrowing."
+          />
           {/* Four glass cards in a 2×2 grid became the drawing itself — see
               ModelPipeline. The counts are the picture. */}
-          <ModelPipeline className="mt-10" />
-        </section>
+          <ModelPipeline className="mt-12" />
+        </Reveal>
 
         {/* ── Features (M-2) ── */}
-        <section className="mt-16">
-          <h2 className="display text-2xl font-extrabold tracking-tight">
-            39 features, six angles
-          </h2>
-          <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-dim">
-            The model doesn&apos;t just look at the grid. Each driver&apos;s
-            weekend is described from six directions:
-          </p>
+        <Reveal as="section">
+          <SectionHead
+            kicker="The inputs"
+            title="39 features, six angles"
+            lede="The model doesn't just look at the grid. Each driver's weekend is described from six directions."
+          />
           {/* Six equal cards was the third grid of equal cards on the site,
               and the content is tabular: a category and the things in it. A
               card carries hierarchy; there is none here to carry. What is
@@ -140,17 +147,22 @@ export default async function ModelPage() {
               </div>
             ))}
           </div>
-        </section>
+        </Reveal>
 
         {/* ── Calibration / fairness (M-3, M-4) ── */}
-        <section className="mt-16">
+        <Reveal as="section">
           {/* M-3: the section used to be a glass-card wrapped around a
               two-column grid — a surface stacked on a surface, carrying no
               hierarchy of its own. Space and type, like everywhere else. */}
-          <h2 className="display text-2xl font-extrabold tracking-tight">
-            Why it&apos;s a <span className="text-race">fair</span> fight
-          </h2>
-          <div className="mt-6 grid gap-8 sm:grid-cols-2 sm:gap-12">
+          <SectionHead
+            kicker="Calibration"
+            title={
+              <>
+                Why it&apos;s a <span className="text-race">fair</span> fight
+              </>
+            }
+          />
+          <div className="mt-8 grid gap-8 sm:grid-cols-2 sm:gap-12">
             <div>
               <h3 className="text-sm font-semibold">
                 It doesn&apos;t just copy the grid
@@ -179,26 +191,17 @@ export default async function ModelPage() {
 
           {/* M-4: the one sentence that proved all of the above used to be
               12px of mute text under the card. It is the chart now. */}
-          <CalibrationRecord className="mt-12" />
-        </section>
-
-        {/* ── CTA ── */}
-        <section className="mt-16 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h2 className="display text-2xl font-extrabold tracking-tight">
-              Think you can read a race better?
-            </h2>
-            <p className="mt-2 text-sm text-ink-dim">
-              There&apos;s one duel every Grand Prix. Prove it.
-            </p>
+          <div className="stage stage--bottom-left mt-12">
+            <CalibrationRecord />
           </div>
-          <Link
-            href="/game"
-            className="pressable btn-race px-8 py-3.5 text-base font-semibold"
-          >
-            Play F1 Duel
-          </Link>
-        </section>
+        </Reveal>
+
+        {/* ── The finish ── the same card that ends the home page. */}
+        <Reveal>
+          <FinishCard race={race} trace={trace} />
+        </Reveal>
+        </div>
+      </div>
     </main>
   );
 }

@@ -43,7 +43,7 @@ export default async function SchedulePage() {
     <>
       {weekend ? (
         <section className="mt-12">
-          <p className="font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+          <p className="caption-h2">
             Round {weekend.round} of {calendar.length} ·{" "}
             {started ? "This weekend" : "Next up"}
           </p>
@@ -91,7 +91,7 @@ export default async function SchedulePage() {
       )}
 
       <section className="mt-16 border-t border-line pt-10">
-        <h2 className="font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+        <h2 className="caption-h2">
           The season
         </h2>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-mute">

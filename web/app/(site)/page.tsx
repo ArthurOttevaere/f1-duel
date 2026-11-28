@@ -280,7 +280,7 @@ export default async function Home() {
           an index, then four chapters — predict, the model, the proof,
           the score — each a centred head and a row of text against a stage
           where the real thing is being played. */}
-      <div id="chapters" className="home-sheet scroll-mt-16 lg:-mt-6">
+      <div id="chapters" className="sheet scroll-mt-16 lg:-mt-6">
         <ChapterIndex />
 
         {/* ── Predict ── */}

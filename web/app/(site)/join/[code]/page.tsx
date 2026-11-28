@@ -1,3 +1,4 @@
+import { PageCaption } from "@/components/PageHead";
 import Link from "next/link";
 import { createClient, getUser } from "@/lib/supabase/server";
 import type { LeaguePreview } from "@/lib/types";
@@ -12,11 +13,13 @@ export const metadata = { title: "League invite" };
  */
 function Frame({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto w-[min(28rem,calc(100%-2rem))] flex-1 pt-28 pb-16">
-      <div className="glass-card p-8 text-center sm:p-10">
-        <p className="font-mono text-xs tracking-[0.2em] text-race uppercase">
-          League invite
-        </p>
+    <main className="relative mx-auto w-[min(28rem,calc(100%-2rem))] flex-1 pt-32 pb-16">
+      {/* An invite is a ticket (DESIGN §7.21): the page's sky behind it, the
+          timing caption on it, and the stage's corner light instead of a
+          plain card. */}
+      <div aria-hidden className="page-sky" />
+      <div className="stage stage--top-left rise-in relative p-8! text-center sm:p-10!">
+        <PageCaption kicker="League invite" />
         {children}
       </div>
     </main>

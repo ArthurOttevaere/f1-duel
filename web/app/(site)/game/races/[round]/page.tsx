@@ -1,3 +1,4 @@
+import PageHead from "@/components/PageHead";
 import CheckerGlyph from "@/components/CheckerGlyph";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -253,23 +254,22 @@ export default async function RaceReviewPage({
     : null;
 
   return (
-    <div className="flex flex-col gap-6">
-      <nav className="text-sm text-ink-mute">
-        <Link href="/game" className="hover:text-ink">
-          ← This weekend
-        </Link>
-      </nav>
-
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="font-mono text-xs tracking-[0.2em] text-race uppercase">
-            Round {race.round} · {race.country}
-          </p>
-          <h1 className="display mt-1 text-3xl font-extrabold tracking-tight">{race.name}</h1>
-          {/* The race in one line: what the machine scored and how the field
-              did against it. It used to take the whole page to learn this. */}
-          {race.status === "scored" && entry?.total != null && (
-            <p className="mt-2 font-mono text-xs text-ink-dim">
+    <>
+      <PageHead
+        contained
+        align="start"
+        kicker={
+          <Link href="/game" className="transition-colors hover:text-ink">
+            ← This weekend
+          </Link>
+        }
+        meta={`Round ${race.round}${race.country ? ` · ${race.country}` : ""}`}
+        title={race.name}
+        lede={
+          // The race in one line: what the machine scored and how the field
+          // did against it. It used to take the whole page to learn this.
+          race.status === "scored" && entry?.total != null ? (
+            <span className="font-mono text-sm">
               The model scored{" "}
               <span className="text-ink">{formatPoints(entry.total)}</span>
               {fieldLine(field) && (
@@ -280,17 +280,19 @@ export default async function RaceReviewPage({
                   </span>
                 </>
               )}
-            </p>
-          )}
-        </div>
+            </span>
+          ) : undefined
+        }
+      >
         {/* The poster is rendered exactly once — its data is serialized into
             the page, so a second copy would ship it twice — and it moves to
             wherever it is most wanted. Played the race: the duel banner, under
-            the verdict. Signed out: the closing block. This header chip is the
+            the verdict. Signed out: the closing block. This head action is the
             leftover case, a scored race you sat out. */}
-        {poster && user && !myScore && <PosterExport data={poster} />}
-      </header>
+        {poster && user && !myScore ? <PosterExport data={poster} /> : null}
+      </PageHead>
 
+    <div className="sheet-bleed flex flex-col gap-6 pt-10 sm:pt-12">
       {/* ── Duel banner ── */}
       {race.status === "scored" && myScore && (
         <section
@@ -420,7 +422,7 @@ export default async function RaceReviewPage({
       {/* ── Everyone's race ── */}
       {scores.length > 0 && (
         <section>
-          <h2 className="mb-3 font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+          <h2 className="mb-3 caption-h2">
             The field
             {scores.length === FIELD_LIMIT && (
               <span className="ml-2 font-normal text-ink-mute normal-case">
@@ -510,5 +512,6 @@ export default async function RaceReviewPage({
         </section>
       )}
     </div>
+    </>
   );
 }

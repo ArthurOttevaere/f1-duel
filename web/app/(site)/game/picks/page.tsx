@@ -1,4 +1,5 @@
 import Link from "next/link";
+import PageHead from "@/components/PageHead";
 import { createClient, getUser } from "@/lib/supabase/server";
 import { CURRENT_SEASON } from "@/lib/constants";
 import type { Driver, SeasonPick } from "@/lib/types";
@@ -37,32 +38,30 @@ export default async function PicksPage() {
   }));
 
   return (
-    <div className="mx-auto max-w-2xl">
-      <p className="font-mono text-xs tracking-[0.2em] text-race uppercase">
-        Season {CURRENT_SEASON} · one shot
-      </p>
-      <h1 className="display mt-1 text-3xl font-extrabold tracking-tight">
-        Championship picks
-      </h1>
-      <p className="mt-3 text-sm leading-relaxed text-ink-dim">
-        Call the Drivers&apos; and Constructors&apos; champions. Locked the
-        moment you confirm — no take-backs. The bigger the outsider (and the
-        earlier the call), the bigger the season-end bonus. Your profile wears
-        your pick&apos;s colors all year.
-      </p>
+    <>
+    <PageHead
+      contained
+      align="start"
+      kicker={`Season ${CURRENT_SEASON}`}
+      meta="One shot"
+      title="Championship picks"
+      lede="Call the Drivers' and Constructors' champions. Locked the moment you confirm — no take-backs. The bigger the outsider (and the earlier the call), the bigger the season-end bonus. Your profile wears your pick's colours all year."
+    />
+    <div className="sheet-bleed pt-10 sm:pt-12">
+    <div className="max-w-2xl">
 
       {!user ? (
-        <p className="glass-chip mt-8 rounded-panel px-5 py-4 text-sm text-ink-mute">
+        <p className="glass-chip rounded-panel px-5 py-4 text-sm text-ink-mute">
           <Link href="/login" className="text-race underline">
             Sign in
           </Link>{" "}
           to make your picks.
         </p>
       ) : existing ? (
-        <div className="glass-card mt-8 p-8">
+        <div className="glass-card p-8">
           <p className="text-sm text-ink-mute">Your picks are locked in:</p>
           <p className="mt-3 text-xl font-semibold">
-            🏆 {shortName(existing.champion_driver)}{" "}
+            {shortName(existing.champion_driver)}{" "}
             <span className="text-ink-mute">·</span> {existing.champion_team}
           </p>
           <p className="mt-3 text-xs text-ink-mute">
@@ -74,5 +73,7 @@ export default async function PicksPage() {
         <SeasonPicksForm season={CURRENT_SEASON} roster={roster} teams={teams} />
       )}
     </div>
+    </div>
+    </>
   );
 }

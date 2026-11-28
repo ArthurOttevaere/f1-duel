@@ -78,9 +78,12 @@ export default function ProfileView({
   recapHref = null,
 }: ProfileViewProps) {
   return (
-    <main className="mx-auto w-[min(64rem,calc(100%-2rem))] flex-1 pt-24 pb-8 sm:pt-28">
+    <main className="relative mx-auto w-[min(64rem,calc(100%-2rem))] flex-1 pt-24 pb-8 sm:pt-28">
+        {/* The page's sky behind the identity card (DESIGN §7.21) — the same
+            ground every page head stands on. */}
+        <div aria-hidden className="page-sky" />
         {/* ── Identity ── */}
-        <header className="glass-card overflow-hidden">
+        <header className="glass-card rise-in relative overflow-hidden">
           {/* Cover. Everything about it is the chosen colour except the grid —
               the driver's by default, the constructor's if the owner said so
               (migration 0010). */}
@@ -281,7 +284,7 @@ export default function ProfileView({
             hole in it. */}
         {!pick && (
           <section className="mt-10">
-            <h2 className="font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+            <h2 className="caption-h2">
               Championship call
             </h2>
             {isOwner ? (
@@ -316,7 +319,7 @@ export default function ProfileView({
 
         {pick && value && (
           <section className="mt-10">
-            <h2 className="font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+            <h2 className="caption-h2">
               Championship call
             </h2>
             <div className="mt-5 grid gap-4 sm:grid-cols-2 sm:gap-5">
@@ -371,7 +374,7 @@ export default function ProfileView({
             where the results actually happened, and the history sits beside the
             curve as the table the standings page draws. */}
         <section className="mt-10">
-          <h2 className="font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+          <h2 className="caption-h2">
             The season
           </h2>
 
@@ -416,7 +419,7 @@ export default function ProfileView({
             see DeleteAccount. */}
         {isOwner && (
           <section className="mt-12">
-            <h2 className="font-mono text-xs tracking-[0.2em] text-ink-dim uppercase">
+            <h2 className="caption-h2">
               Account
             </h2>
 

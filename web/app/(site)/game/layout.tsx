@@ -12,7 +12,7 @@ export default async function GameLayout({
   if (await needsOnboarding()) redirect("/welcome?next=/game");
 
   return (
-    <main className="mx-auto w-[min(64rem,calc(100%-2rem))] flex-1 pt-28 pb-8">
+    <main className="mx-auto w-[min(64rem,calc(100%-2rem))] flex-1 pb-8">
       {children}
     </main>
   );

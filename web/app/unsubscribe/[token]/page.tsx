@@ -47,7 +47,7 @@ export default async function UnsubscribePage({
 
   return (
     <main className="mx-auto flex min-h-svh w-[min(28rem,calc(100%-2rem))] flex-col justify-center py-16">
-      <div className="glass-card p-8 text-center sm:p-10">
+      <div className="stage stage--top-left p-8! text-center sm:p-10!">
         <p>
           <Wordmark />
         </p>
